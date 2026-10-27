@@ -130,18 +130,40 @@ export const BatchBreakdownView: React.FC<BatchBreakdownViewProps> = ({
           <Typography variant="caption" color="muted">
             Before labour, power and other expenses, which are recorded under Expenses.
           </Typography>
+          {onAddPrice && (
+            <Row justify="flex-end">
+              <Button
+                label={`Selling price: ${money(price)} · Edit`}
+                variant="ghost"
+                size="sm"
+                leftIcon="pricetag-outline"
+                onPress={onAddPrice}
+              />
+            </Row>
+          )}
         </>
       ) : (
         <Stack gap="xs">
           <Typography variant="bodySmall" color="secondary">
-            {b.units > 0
-              ? 'This item has no selling price yet, so value added and gain cannot be shown.'
-              : 'Enter the output above to see value added and gain.'}
+            {price > 0
+              ? `Selling price is ${money(price)} per ${outputUnit}. Enter the output above to see value added and gain.`
+              : b.units > 0
+                ? 'This item has no selling price yet, so value added and gain cannot be shown.'
+                : 'Enter the output above to see value added and gain.'}
           </Typography>
-          {onAddPrice && (
+          {onAddPrice && !(price > 0) && (
             <Button
               label="Add selling price"
               variant="subtle"
+              size="sm"
+              leftIcon="pricetag-outline"
+              onPress={onAddPrice}
+            />
+          )}
+          {onAddPrice && price > 0 && (
+            <Button
+              label={`Selling price: ${money(price)} · Edit`}
+              variant="ghost"
               size="sm"
               leftIcon="pricetag-outline"
               onPress={onAddPrice}

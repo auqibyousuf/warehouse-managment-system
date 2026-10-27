@@ -74,6 +74,8 @@ export interface UpdateBatchInput {
   /** Running batches only. */
   plannedHours?: number;
   expectedUnits?: number;
+  /** Ingredients consumed: can be updated for both running and finished batches. */
+  itemsConsumed?: { ingredientId: string; actualQuantity: number }[];
 }
 
 export interface CompleteBatchRunInput {
@@ -874,6 +876,56 @@ export const productionService = {
           batch.outputPerHour = Number(
             ((batch.unitsPacked * 60) / input.durationMinutes).toFixed(2),
           );
+        }
+      }
+
+      if (input.itemsConsumed && input.itemsConsumed.length > 0) {
+        let anyMaterialChanged = false;
+        for (const itemInput of input.itemsConsumed) {
+          const item = batch.itemsConsumed.find((i) => i.ingredientId === itemInput.ingredientId);
+          if (item && itemInput.actualQuantity !== undefined && itemInput.actualQuantity >= 0) {
+            const diff = itemInput.actualQuantity - item.actualQuantity;
+            if (diff !== 0) {
+              const ing = db.ingredients.find((i) => i.id === item.ingredientId);
+              if (ing) {
+                if (diff > 0 && ing.currentStock < diff) {
+                  throw new Error(
+                    `Not enough ${ing.name} in stock: only ${ing.currentStock} ${ing.unit} available, needed ${diff} more.`,
+                  );
+                }
+                ing.currentStock -= diff;
+                db.movements.unshift({
+                  id: generateId('mov'),
+                  date: batch.date || new Date().toISOString().split('T')[0],
+                  itemId: ing.id,
+                  itemName: ing.name,
+                  itemType: ing.category,
+                  movementType: 'adjustment',
+                  quantity: Math.abs(diff),
+                  unit: ing.unit,
+                  direction: diff > 0 ? 'out' : 'in',
+                  referenceType: 'batch',
+                  referenceId: batch.id,
+                  notes: `Raw material for batch ${batch.batchNumber} edited from ${item.actualQuantity} to ${itemInput.actualQuantity}`,
+                });
+              }
+              item.actualQuantity = itemInput.actualQuantity;
+              item.lineCost = item.actualQuantity * item.unitCostSnapshot;
+              anyMaterialChanged = true;
+            }
+          }
+        }
+        if (anyMaterialChanged) {
+          batch.ingredientCost = batch.itemsConsumed.reduce((sum, i) => sum + i.lineCost, 0);
+          batch.directBatchCost = batch.ingredientCost + batch.packagingCost;
+          if (batch.status === 'confirmed' && batch.unitsPacked > 0) {
+            batch.directCostPerUnit = Number((batch.directBatchCost / batch.unitsPacked).toFixed(2));
+            if (batch.actualFinishedQuantity > 0) {
+              batch.directCostPerBaseUnit = Number(
+                (batch.directBatchCost / batch.actualFinishedQuantity).toFixed(2),
+              );
+            }
+          }
         }
       }
 

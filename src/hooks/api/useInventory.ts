@@ -164,6 +164,7 @@ export const useUpdateProduct = () => {
     }) => inventoryService.updateProduct(id, input),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['inventory'] });
+      queryClient.invalidateQueries({ queryKey: ['production'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
     },
   });

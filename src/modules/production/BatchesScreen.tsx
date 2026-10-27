@@ -4,13 +4,19 @@ import { openSheet } from '../../navigation/sheets';
 import { goToTab } from '../../navigation/routes';
 import { theme } from '../../theme';
 import { useMoney } from '../../hooks/useMoney';
-import { useProductionBatches, useReverseProductionBatch } from '../../hooks/api/useProduction';
+import {
+  useDeleteBatch,
+  useProductionBatches,
+  useReverseProductionBatch,
+} from '../../hooks/api/useProduction';
+import { ProductionBatch } from '../../types';
 import { useAppStore } from '../../stores/useAppStore';
 import {
   Badge,
   Box,
   Button,
   Card,
+  ConfirmDialog,
   EmptyState,
   IconTile,
   LoadingState,
@@ -25,8 +31,10 @@ export const BatchesScreen: React.FC = () => {
   const money = useMoney();
   const { data: batches = [], isLoading, refetch, isRefetching } = useProductionBatches();
   const cancelRun = useReverseProductionBatch();
+  const deleteBatchMutation = useDeleteBatch();
   const setBannerAlert = useAppStore((s) => s.setBannerAlert);
   const [confirming, setConfirming] = useState<string | null>(null);
+  const [deletingBatch, setDeletingBatch] = useState<ProductionBatch | null>(null);
 
   const running = batches.filter((b) => b.status === 'in_progress');
   const finished = batches.filter((b) => b.status !== 'in_progress').slice(0, 8);
@@ -42,6 +50,22 @@ export const BatchesScreen: React.FC = () => {
       setConfirming(null);
     } catch (err: any) {
       setBannerAlert({ title: 'Could not cancel', message: err.message, variant: 'danger' });
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!deletingBatch) return;
+    try {
+      await deleteBatchMutation.mutateAsync(deletingBatch.id);
+      setBannerAlert({
+        title: 'Batch deleted',
+        message: `${deletingBatch.batchNumber} was removed and stock restored.`,
+        variant: 'info',
+      });
+      setDeletingBatch(null);
+    } catch (err: any) {
+      setBannerAlert({ title: 'Could not delete', message: err.message, variant: 'danger' });
+      setDeletingBatch(null);
     }
   };
 
@@ -227,6 +251,13 @@ export const BatchesScreen: React.FC = () => {
                       style={{ flex: 1 }}
                       onPress={() => openSheet('start_batch', { rerunBatchId: b.id })}
                     />
+                    <Button
+                      label="Delete"
+                      variant="ghost"
+                      size="sm"
+                      leftIcon="trash-outline"
+                      onPress={() => setDeletingBatch(b)}
+                    />
                   </Row>
                 </Card>
               );
@@ -234,6 +265,22 @@ export const BatchesScreen: React.FC = () => {
           )}
         </Stack>
       </Stack>
+
+      <ConfirmDialog
+        visible={!!deletingBatch}
+        onClose={() => setDeletingBatch(null)}
+        onConfirm={handleDelete}
+        title="Delete this batch?"
+        message={
+          deletingBatch?.status === 'reversed'
+            ? 'The record and its ledger entries are removed. Stock is already back.'
+            : `The record is removed and stock goes back as if it never ran${deletingBatch?.status === 'in_progress' ? '' : `: materials return and ${deletingBatch?.unitsPacked ?? 0} ${deletingBatch?.outputUnit ?? 'units'} of finished goods are taken out`}. This cannot be done if they were already sold.`
+        }
+        confirmLabel="Delete batch"
+        cancelLabel="Keep"
+        isDestructive
+        loading={deleteBatchMutation.isPending}
+      />
     </ScreenContainer>
   );
 };

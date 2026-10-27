@@ -237,6 +237,19 @@ describe('editing and deleting batches', () => {
     await expect(productionService.updateBatch(batch.id, { unitsPacked: 1 })).rejects.toThrow();
   });
 
+  it('adjusts raw material stock when itemsConsumed are edited', async () => {
+    const batch = await finishedBatch();
+    const branBefore = stock('ing-1');
+    const oldQty = batch.itemsConsumed.find((i) => i.ingredientId === 'ing-1')!.actualQuantity;
+    const edited = await productionService.updateBatch(batch.id, {
+      itemsConsumed: [{ ingredientId: 'ing-1', actualQuantity: oldQty + 50 }],
+    });
+    expect(edited.itemsConsumed.find((i) => i.ingredientId === 'ing-1')!.actualQuantity).toBe(
+      oldQty + 50,
+    );
+    expect(stock('ing-1')).toBe(branBefore - 50);
+  });
+
   it('deleting puts stock back and removes the ledger entries', async () => {
     const bran = stock('ing-1');
     const finished = finishedUnits();

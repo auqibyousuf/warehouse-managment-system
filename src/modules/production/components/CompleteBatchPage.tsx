@@ -80,7 +80,9 @@ export const CompleteBatchPage: React.FC<CompleteBatchPageProps> = ({ onClose, b
     : 0;
   const minutes = hoursText !== null ? Math.round((Number(hoursText) || 0) * 60) : elapsedMinutes;
   const rates = ratesFor(made, minutes);
-  const product = products.find((p) => p.id === batch.productId);
+  const product =
+    products.find((p) => p.id === batch.productId) ??
+    products.find((p) => p.name.toLowerCase() === batch.productName?.toLowerCase());
   const price = product?.sellingPricePerUnit ?? product?.sellingPricePerBag ?? 0;
   const breakdown = batchBreakdown({
     lines: batch.itemsConsumed.map((i) => ({
@@ -240,7 +242,7 @@ export const CompleteBatchPage: React.FC<CompleteBatchPageProps> = ({ onClose, b
           outputUnit={outputUnit}
           baseUnit={baseUnit}
           price={price}
-          onAddPrice={() => openSheet('set_price', { productId: batch.productId })}
+          onAddPrice={() => openSheet('set_price', { productId: product?.id ?? batch.productId })}
         />
       </FlowSection>
 

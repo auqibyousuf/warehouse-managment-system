@@ -127,7 +127,9 @@ export const StartBatchPage: React.FC<StartBatchPageProps> = ({
 
   const packaging = ingredients.find((i) => i.category === 'packaging');
   const packagingEstimate = packaging ? expected * packaging.unitCost : 0;
-  const product = products.find((p) => p.id === setup?.productId);
+  const product =
+    products.find((p) => p.id === setup?.productId) ??
+    products.find((p) => p.name.toLowerCase() === setup?.productName?.toLowerCase());
   const price = product?.sellingPricePerUnit ?? product?.sellingPricePerBag ?? 0;
   const breakdown = batchBreakdown({
     lines: rows.map((r) => ({
@@ -392,7 +394,7 @@ export const StartBatchPage: React.FC<StartBatchPageProps> = ({
               baseUnit={setup?.baseUnit || 'kg'}
               price={price}
               estimate
-              onAddPrice={() => openSheet('set_price', { productId: setup?.productId })}
+              onAddPrice={() => openSheet('set_price', { productId: product?.id ?? setup?.productId })}
             />
           </FlowSection>
 

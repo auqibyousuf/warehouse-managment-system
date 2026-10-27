@@ -29,6 +29,7 @@ export const useCreateProductionSetup = () => {
     mutationFn: (input: CreateSetupInput) => productionService.createSetup(input),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['production', 'setups'] });
+      queryClient.invalidateQueries({ queryKey: ['inventory'] });
     },
   });
 };
@@ -40,6 +41,7 @@ export const useUpdateProductionSetup = () => {
       productionService.updateSetup(id, input),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['production', 'setups'] });
+      queryClient.invalidateQueries({ queryKey: ['inventory'] });
     },
   });
 };

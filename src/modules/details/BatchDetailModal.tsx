@@ -48,7 +48,15 @@ export const BatchDetailModal: React.FC<BatchDetailModalProps> = ({
   const batch = batches.find((b) => b.id === batchId);
   if (!batch) return null;
   const rates = batch.durationMinutes ? ratesFor(batch.unitsPacked, batch.durationMinutes) : null;
-  const price = products.find((p) => p.id === batch.productId)?.sellingPricePerUnit ?? 0;
+  const product =
+    products.find((p) => p.id === batch.productId) ??
+    products.find((p) => p.name.toLowerCase() === batch.productName?.toLowerCase());
+  const price = product?.sellingPricePerUnit ?? product?.sellingPricePerBag ?? 0;
+  const units = batch.status === 'confirmed' ? batch.unitsPacked : (batch.expectedUnits || 0);
+  const packSize =
+    batch.unitsPacked > 0
+      ? batch.actualFinishedQuantity / batch.unitsPacked
+      : product?.unitSize || 0;
   const breakdown = batchBreakdown({
     lines: batch.itemsConsumed.map((i) => ({
       name: i.ingredientName,
@@ -57,8 +65,8 @@ export const BatchDetailModal: React.FC<BatchDetailModalProps> = ({
       rate: i.unitCostSnapshot,
     })),
     packagingCost: batch.packagingCost,
-    units: batch.status === 'confirmed' ? batch.unitsPacked : 0,
-    packSize: batch.unitsPacked > 0 ? batch.actualFinishedQuantity / batch.unitsPacked : 0,
+    units,
+    packSize,
     price,
   });
 
@@ -185,9 +193,10 @@ export const BatchDetailModal: React.FC<BatchDetailModalProps> = ({
               outputUnit={batch.outputUnit}
               baseUnit={batch.baseUnit || 'kg'}
               price={price}
+              estimate={running}
               onAddPrice={() => {
                 onClose();
-                openSheet('set_price', { productId: batch.productId });
+                openSheet('set_price', { productId: product?.id ?? batch.productId });
               }}
             />
           </Card>
