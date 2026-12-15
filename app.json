@@ -7,10 +7,16 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.batchiq.app",
+      "buildNumber": "1",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.batchiq.app",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#173F30",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -27,7 +33,13 @@
       "expo-sharing",
       "expo-router",
       "expo-sqlite",
-      "expo-splash-screen"
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "backgroundColor": "#173F30"
+        }
+      ]
     ],
     "scheme": "batchiq"
   }

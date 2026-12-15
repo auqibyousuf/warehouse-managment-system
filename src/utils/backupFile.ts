@@ -20,6 +20,10 @@ export const saveBackupFile = async (json: string): Promise<void> => {
   if (file.exists) file.delete();
   file.create();
   file.write(json);
+  const canShare = await Sharing.isAvailableAsync();
+  if (!canShare) {
+    throw new Error('Sharing is not available on this device.');
+  }
   await Sharing.shareAsync(file.uri, { mimeType: 'application/json', dialogTitle: 'Save backup' });
 };
 
@@ -29,7 +33,7 @@ export const pickBackupFile = async (): Promise<string | null> => {
     type: ['application/json', 'text/plain'],
     copyToCacheDirectory: true,
   });
-  if (result.canceled) return null;
+  if (result.canceled || !result.assets?.length) return null;
   const asset = result.assets[0];
   if (Platform.OS === 'web' && asset.file) return asset.file.text();
   return new File(asset.uri).text();

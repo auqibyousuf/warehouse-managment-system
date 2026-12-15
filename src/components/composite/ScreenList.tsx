@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import {
   FlatList,
   RefreshControl,
@@ -45,6 +45,15 @@ export const ScreenList = <T,>({
   const colors = useColors();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
+  const renderSeparator = useCallback(() => <View style={{ height: rowGap }} />, [rowGap]);
+  const listContentStyle = useMemo(
+    () => ({
+      paddingHorizontal: theme.spacing.layout.screenPaddingHorizontal,
+      paddingTop: theme.spacing.md,
+      paddingBottom: theme.spacing.xxxl + insets.bottom,
+    }),
+    [insets.bottom],
+  );
 
   return (
     <KeyboardAvoidingView
@@ -59,12 +68,8 @@ export const ScreenList = <T,>({
         ListHeaderComponent={header}
         ListEmptyComponent={placeholder ?? undefined}
         ListFooterComponent={footer}
-        ItemSeparatorComponent={() => <View style={{ height: rowGap }} />}
-        contentContainerStyle={{
-          paddingHorizontal: theme.spacing.layout.screenPaddingHorizontal,
-          paddingTop: theme.spacing.md,
-          paddingBottom: theme.spacing.xxxl + insets.bottom,
-        }}
+        ItemSeparatorComponent={renderSeparator}
+        contentContainerStyle={listContentStyle}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         initialNumToRender={10}
