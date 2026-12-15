@@ -22,8 +22,12 @@ export const simulateNetwork = async <T>(resolver: () => T | Promise<T>): Promis
   return result;
 };
 
+let idCounter = 0;
+
 export const generateId = (prefix: string = 'id'): string => {
-  return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 6)}`;
+  idCounter = (idCounter + 1) % 0xffff;
+  const rand = Math.random().toString(36).substring(2, 8);
+  return `${prefix}-${Date.now().toString(36)}-${idCounter.toString(36)}-${rand}`;
 };
 
 /**

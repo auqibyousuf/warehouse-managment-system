@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, ViewStyle, View } from 'react-native';
+import { StyleSheet, ViewStyle, View, ActivityIndicator } from 'react-native';
 import { AnimatedPressable } from 'panelui-native';
 import { tapLight } from '../../utils/haptics';
 import { theme, useColors } from '../../theme';
@@ -167,13 +167,21 @@ export const Button: React.FC<ButtonProps> = ({
       ]}
     >
       <View style={styles.contentRow}>
-        {leftIcon && (
-          <Icon
-            name={leftIcon}
-            size={size === 'sm' ? 'xs' : 'sm'}
+        {loading ? (
+          <ActivityIndicator
+            size="small"
             color={disabled ? colors.text.subtle : variantColors.text}
             style={{ marginRight: theme.spacing.sm }}
           />
+        ) : (
+          leftIcon && (
+            <Icon
+              name={leftIcon}
+              size={size === 'sm' ? 'xs' : 'sm'}
+              color={disabled ? colors.text.subtle : variantColors.text}
+              style={{ marginRight: theme.spacing.sm }}
+            />
+          )
         )}
         <Typography
           variant={size === 'sm' ? 'bodySmall' : size === 'lg' ? 'bodyLarge' : 'bodyMedium'}

@@ -23,6 +23,7 @@ export const createSnapshotStore = <T>(
   debounceMs = 300,
 ) => {
   let timer: ReturnType<typeof setTimeout> | null = null;
+  let pendingRead: (() => T) | null = null;
 
   const writeNow = (data: T) => {
     try {
@@ -48,16 +49,29 @@ export const createSnapshotStore = <T>(
 
     /** Coalesces bursts of changes into one write. `read` is called when the write actually happens. */
     scheduleSave(read: () => T) {
+      pendingRead = read;
       if (timer) clearTimeout(timer);
       timer = setTimeout(() => {
         timer = null;
-        writeNow(read());
+        const fn = pendingRead;
+        pendingRead = null;
+        if (fn) writeNow(fn());
       }, debounceMs);
+    },
+
+    /** Immediately flushes any pending debounced write (e.g. on app background or tab close). */
+    flush() {
+      if (timer) clearTimeout(timer);
+      timer = null;
+      const fn = pendingRead;
+      pendingRead = null;
+      if (fn) writeNow(fn());
     },
 
     saveNow(data: T) {
       if (timer) clearTimeout(timer);
       timer = null;
+      pendingRead = null;
       writeNow(data);
     },
 

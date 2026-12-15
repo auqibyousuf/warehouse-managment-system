@@ -8,20 +8,29 @@ import { SaleInvoice, FactorySettings, Purchase, DashboardMetrics } from '../typ
  * Built with Expo Print and Expo Sharing for pixel-perfect documents.
  */
 
+/** Escape user-controlled strings before interpolating into HTML templates. */
+const escapeHtml = (value: string): string =>
+  value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
 export const generateInvoicePDF = async (
   invoice: SaleInvoice,
   settings?: FactorySettings | null,
 ): Promise<string> => {
-  const companyName = settings?.factoryName?.trim() || 'Your Business';
-  const tagline = settings?.tagline?.trim() || '';
-  const address = settings?.address?.trim() || '';
-  const phone = settings?.phone?.trim() || '';
-  const email = settings?.email?.trim() || '';
-  const gstin = settings?.gstin?.trim() || '';
-  const bankName = settings?.bankName?.trim() || '';
-  const accountNumber = settings?.accountNumber?.trim() || '';
-  const ifscCode = settings?.ifscCode?.trim() || '';
-  const terms = settings?.termsAndConditions?.trim() || '';
+  const companyName = escapeHtml(settings?.factoryName?.trim() || 'Your Business');
+  const tagline = escapeHtml(settings?.tagline?.trim() || '');
+  const address = escapeHtml(settings?.address?.trim() || '');
+  const phone = escapeHtml(settings?.phone?.trim() || '');
+  const email = escapeHtml(settings?.email?.trim() || '');
+  const gstin = escapeHtml(settings?.gstin?.trim() || '');
+  const bankName = escapeHtml(settings?.bankName?.trim() || '');
+  const accountNumber = escapeHtml(settings?.accountNumber?.trim() || '');
+  const ifscCode = escapeHtml(settings?.ifscCode?.trim() || '');
+  const terms = escapeHtml(settings?.termsAndConditions?.trim() || '');
   const symbol = settings?.currencySymbol?.trim() || DEFAULT_CURRENCY_SYMBOL;
   const money = (value: number) => formatMoney(value, symbol);
   // Only print what the business actually entered; never invent contact or bank details.

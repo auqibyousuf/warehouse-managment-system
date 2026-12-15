@@ -1,6 +1,5 @@
 import React, { useMemo } from 'react';
 import { View, StyleSheet, Pressable, ViewStyle } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { theme, useColors, ColorTokens } from '../../theme';
 import { Typography } from '../primitives/Typography';
 import { Icon } from '../primitives/Icon';
@@ -34,14 +33,13 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const colors = useColors();
   const styles = useMemo(() => createStyles(colors), [colors]);
-  const insets = useSafeAreaInsets();
 
   return (
     <View
       style={[
         styles.container,
         {
-          paddingTop: Math.max(insets.top, theme.spacing.sm),
+          paddingTop: theme.spacing.sm,
         },
         style,
       ]}

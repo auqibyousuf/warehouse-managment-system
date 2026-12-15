@@ -357,10 +357,24 @@ export const importDatabase = (json: string): void => {
     throw new Error('This backup was made by a different version of BatchIQ.');
   }
   const data = parsed.data;
-  if (!data.settings || COLLECTION_KEYS.some((key) => !Array.isArray(data[key]))) {
+  if (
+    typeof data !== 'object' ||
+    data === null ||
+    !data.settings ||
+    typeof data.settings !== 'object' ||
+    typeof data.settings.factoryName !== 'string' ||
+    COLLECTION_KEYS.some((key) => !Array.isArray(data[key]))
+  ) {
     throw new Error('This backup is incomplete.');
   }
-  db = { ...clone(initialDatabase), ...data };
+  const sanitized = clone(initialDatabase);
+  for (const key of COLLECTION_KEYS) {
+    (sanitized as unknown as Record<string, unknown>)[key] = data[key].filter(
+      (item: unknown) => typeof item === 'object' && item !== null && !Array.isArray(item),
+    );
+  }
+  sanitized.settings = { ...sanitized.settings, ...data.settings };
+  db = sanitized;
   snapshots.saveNow(db);
 };
 
