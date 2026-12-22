@@ -46,7 +46,7 @@ export const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({
       visible={visible}
       onClose={onClose}
       title={customer.name}
-      subtitle="Customer Account Ledger & Profile"
+      subtitle="Customer account and details"
       secondaryAction={{
         label: 'Close',
         onPress: onClose,
@@ -79,7 +79,7 @@ export const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({
             />
             {customer.outstandingBalance > 0 && (
               <Button
-                label="Receive Payment"
+                label="Take payment"
                 variant="primary"
                 size="sm"
                 leftIcon="cash-outline"
@@ -193,7 +193,7 @@ export const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({
             </Box>
             <Box>
               <Typography variant="caption" color="muted">
-                Current Dues
+                Pending now
               </Typography>
               <Typography
                 variant="bodyMedium"

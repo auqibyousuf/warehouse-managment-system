@@ -167,7 +167,7 @@ export const RecipePage: React.FC<RecipePageProps> = ({ onClose, setupId }) => {
       <FlowHeaderCard
         icon="flask-outline"
         title={existing ? `Edit ${existing.name}` : 'Create Recipe'}
-        description="List the materials and quantities for one cycle. You enter the output when you run a batch."
+        description="List the materials and quantities for one round. You enter the output when you run a batch."
         chip={`Step ${step + 1} of ${STEPS.length}`}
       />
       <StepIndicator steps={STEPS} current={step} />

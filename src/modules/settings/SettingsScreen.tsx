@@ -200,13 +200,13 @@ export const SettingsScreen: React.FC = () => {
               color="brandDeep"
               style={{ marginBottom: theme.spacing.xsm }}
             >
-              Accounting Rules & Profit Principles
+              How profit is worked out
             </Typography>
             <Typography variant="caption" color="secondary" style={{ lineHeight: 18 }}>
-              • Cash collected is NOT revenue. Revenue is recognized upon invoiced dispatch.{'\n'}•
-              Unsold finished goods are inventory, NOT Cost of Goods Sold (COGS).{'\n'}• Direct
-              batch cost includes raw ingredients and packaging/container units consumed.{'\n'}•
-              Confirmed batches and sales are corrected via audited compensating reversals.
+              • Sales are counted when you make the invoice, not when money comes.{'\n'}• Stock you
+              have not sold yet is not a cost.{'\n'}• The cost of a batch is its materials, packing
+              and any cost you add to it.{'\n'}• If a batch or sale was wrong, undo it. The record
+              stays so your accounts remain clear.
             </Typography>
           </Card>
 

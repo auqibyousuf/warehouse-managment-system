@@ -69,6 +69,8 @@ export interface ColorTokens {
   accent: { success: string; warning: string; error: string; info: string };
   /** Readable text/icon color on top of a solid `accent` fill. */
   onAccent: { success: string; warning: string };
+  /** The gradient behind hero cards, with text colours that stay readable on it. */
+  hero: { from: string; to: string; text: string; textMuted: string; chip: string };
 }
 
 export const lightColors: ColorTokens = {
@@ -126,6 +128,13 @@ export const lightColors: ColorTokens = {
   },
   accent: { success: '#059669', warning: '#f59e0b', error: '#e11d48', info: '#6366f1' },
   onAccent: { success: '#ffffff', warning: '#451a03' },
+  hero: {
+    from: '#4f46e5',
+    to: '#7c3aed',
+    text: '#ffffff',
+    textMuted: 'rgba(255, 255, 255, 0.78)',
+    chip: 'rgba(255, 255, 255, 0.16)',
+  },
 };
 
 export const darkColors: ColorTokens = {
@@ -203,6 +212,13 @@ export const darkColors: ColorTokens = {
   },
   accent: { success: '#34d399', warning: '#fbbf24', error: '#fb7185', info: '#a5b4fc' },
   onAccent: { success: '#022c22', warning: '#451a03' },
+  hero: {
+    from: '#3730a3',
+    to: '#6d28d9',
+    text: '#ffffff',
+    textMuted: 'rgba(255, 255, 255, 0.75)',
+    chip: 'rgba(255, 255, 255, 0.14)',
+  },
 };
 
 export const getColors = (scheme: ColorScheme | null | undefined): ColorTokens =>

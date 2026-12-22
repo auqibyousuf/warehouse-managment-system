@@ -63,7 +63,7 @@ export const EditProductPage: React.FC<EditProductPageProps> = ({ onClose, produ
       <FlowHeaderCard
         icon="cube-outline"
         title={product.name}
-        description="Change stock with Count Stock, not here"
+        description="To change stock, use Check stock"
         chip="Product"
       />
 

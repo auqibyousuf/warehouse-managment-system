@@ -76,7 +76,7 @@ export const StartBatchPage: React.FC<StartBatchPageProps> = ({
   const rate = setup?.outputPerHour ?? 0;
   const [hoursText, setHoursText] = useState<string | null>(null);
   const [outText, setOutText] = useState<string | null>(null);
-  // Run again: copy the earlier batch's recipe, amounts, hours and output once (state set during render).
+  // Repeat batch: copy the earlier batch's recipe, amounts, hours and output once (state set during render).
   const rerun = rerunBatchId ? batches.find((b) => b.id === rerunBatchId) : undefined;
   const [seededRerun, setSeededRerun] = useState<string | null>(null);
   if (rerun && seededRerun !== rerun.id) {
@@ -208,7 +208,7 @@ export const StartBatchPage: React.FC<StartBatchPageProps> = ({
     <FlowPage title="Start Batch" onClose={onClose}>
       <FlowHeaderCard
         icon="flask-outline"
-        title="Start New Batch Run"
+        title="New batch Run"
         description="Start the run now. You enter the output when it finishes."
         chip="Production"
       />
@@ -261,8 +261,8 @@ export const StartBatchPage: React.FC<StartBatchPageProps> = ({
       {setup && (
         <>
           <FlowSection
-            label="Cycles"
-            hint="Ingredient amounts below are per cycle. Output is for the whole batch."
+            label="Rounds"
+            hint="Ingredient amounts below are per round. Output is for the whole batch."
           >
             <QuantityStepper
               value={loads}
@@ -270,7 +270,7 @@ export const StartBatchPage: React.FC<StartBatchPageProps> = ({
                 setLoads(v);
                 setOverrides({});
               }}
-              unit={loads === 1 ? 'cycle' : 'cycles'}
+              unit={loads === 1 ? 'round' : 'rounds'}
               min={1}
             />
           </FlowSection>

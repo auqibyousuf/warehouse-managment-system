@@ -84,7 +84,7 @@ export const InvoiceDetailModal: React.FC<InvoiceDetailModalProps> = ({
       });
       setBannerAlert({
         title: 'Invoice Cancelled',
-        message: `Cancelled ${invoice.invoiceNumber}. Stock restored to warehouse and customer dues reversed.`,
+        message: `Cancelled ${invoice.invoiceNumber}. Stock is added back and the customer's pending amount is corrected.`,
         variant: 'warning',
       });
       setShowCancelConfirm(false);
@@ -314,7 +314,7 @@ export const InvoiceDetailModal: React.FC<InvoiceDetailModalProps> = ({
 
               <Row justify="space-between">
                 <Typography variant="caption" color="secondary">
-                  Balance Outstanding:
+                  Balance pending:
                 </Typography>
                 <Typography
                   variant="caption"
@@ -356,7 +356,7 @@ export const InvoiceDetailModal: React.FC<InvoiceDetailModalProps> = ({
               />
               {invoice.balanceDue > 0 && (
                 <Button
-                  label="Receive Payment"
+                  label="Take payment"
                   variant="primary"
                   size="sm"
                   leftIcon="cash-outline"

@@ -100,9 +100,9 @@ export const UseStockPage: React.FC<UseStockPageProps> = ({
       <FlowHeaderCard
         icon="log-out-outline"
         tone="warning"
-        title="Use / Deduct Stock"
+        title="Use stock"
         description="Record material used in production, or written off as spoilage"
-        chip="Discharge"
+        chip="Used"
       />
 
       <FlowSection
@@ -144,7 +144,7 @@ export const UseStockPage: React.FC<UseStockPageProps> = ({
         )}
       </FlowSection>
 
-      <FlowSection label="Reason for deduction" hint="Required">
+      <FlowSection label="Why are you using it" hint="Required">
         <OptionGrid
           tone="warning"
           options={REASONS}
@@ -156,7 +156,7 @@ export const UseStockPage: React.FC<UseStockPageProps> = ({
         />
       </FlowSection>
 
-      <FlowSection label="Quantity discharged" hint={item ? `Unit: ${item.unit}` : undefined}>
+      <FlowSection label="Quantity used" hint={item ? `Unit: ${item.unit}` : undefined}>
         <QuantityStepper
           tone="warning"
           value={quantity}
@@ -232,14 +232,14 @@ export const UseStockPage: React.FC<UseStockPageProps> = ({
             <IconTile icon="notifications-outline" tone="warning" size={32} />
             <Box flex={1}>
               <Typography variant="title" color="warning">
-                Reorder threshold reached
+                Stock is getting low
               </Typography>
               <Typography variant="bodySmall" color="secondary">
                 {num(remaining)} {item.unit} left after this, below the safety minimum of{' '}
                 {num(item.minThreshold)} {item.unit}. It will show as a low-stock alert on Home.
               </Typography>
               <Button
-                label="Reorder after saving"
+                label="Buy more after saving"
                 variant="ghost"
                 size="sm"
                 onPress={async () => {
@@ -260,11 +260,7 @@ export const UseStockPage: React.FC<UseStockPageProps> = ({
 
       <Stack gap="xs">
         <Button
-          label={
-            item && quantity > 0
-              ? `Confirm Deduction (${quantity} ${item.unit})`
-              : 'Confirm Deduction'
-          }
+          label={item && quantity > 0 ? `Save (${quantity} ${item.unit})` : 'Save'}
           variant="warning"
           size="lg"
           leftIcon="checkmark-circle-outline"

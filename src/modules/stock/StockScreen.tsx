@@ -85,7 +85,7 @@ export const StockScreen: React.FC = () => {
             + Add Stock
           </Typography>
           <Typography variant="label" style={{ color: colors.onAccent.success }}>
-            Intake / deliveries
+            Stock received
           </Typography>
         </Pressable>
 
@@ -117,7 +117,7 @@ export const StockScreen: React.FC = () => {
           { value: 'all', label: 'All', count: counts.all },
           { value: 'raw_material', label: 'Raw', count: counts.raw_material },
           { value: 'packaging', label: 'Packaging', count: counts.packaging },
-          { value: 'finished_feed', label: 'Production items', count: counts.finished_feed },
+          { value: 'finished_feed', label: 'Finished products', count: counts.finished_feed },
           ...(counts.low > 0 ? [{ value: 'low', label: 'Low stock', count: counts.low }] : []),
         ]}
         selected={category}
@@ -175,7 +175,7 @@ export const StockScreen: React.FC = () => {
                       </Typography>
                       <Typography variant="bodySmall" color="muted">
                         {isFinished
-                          ? 'Production item'
+                          ? 'Finished product'
                           : item.type === 'packaging'
                             ? 'Packaging'
                             : 'Raw material'}
@@ -208,11 +208,7 @@ export const StockScreen: React.FC = () => {
                     onPress={() => openSheet('stock_detail', { itemId: item.id })}
                   >
                     <Typography variant="label" color={low ? 'warning' : 'muted'}>
-                      {low
-                        ? 'Low stock level'
-                        : isFinished
-                          ? 'Made in your batches'
-                          : 'Available quantity'}
+                      {low ? 'Low stock level' : isFinished ? 'Made by you' : 'Available quantity'}
                     </Typography>
                     <Row gap="xs" align="flex-end">
                       <Typography variant="h1" color={low ? 'warning' : 'primary'} tabular>
@@ -241,7 +237,7 @@ export const StockScreen: React.FC = () => {
                       <>
                         {low && (
                           <Button
-                            label="Reorder"
+                            label="Buy more"
                             variant="warning"
                             size="sm"
                             leftIcon="cart-outline"

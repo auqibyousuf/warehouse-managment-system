@@ -35,7 +35,7 @@ const METHODS: {
   { value: 'cheque', label: 'Cheque', icon: 'document-text-outline' },
 ];
 
-/** Receive Payment: collect money from a customer, optionally against one invoice. */
+/** Take payment: collect money from a customer, optionally against one invoice. */
 export const ReceivePaymentPage: React.FC<ReceivePaymentPageProps> = ({
   onClose,
   preselectedCustomerId,
@@ -82,7 +82,7 @@ export const ReceivePaymentPage: React.FC<ReceivePaymentPageProps> = ({
       });
       setBannerAlert({
         title: 'Payment received',
-        message: `${money(value)} from ${customer.name}. Their dues are updated.`,
+        message: `${money(value)} from ${customer.name}. Their pending amount is updated.`,
         variant: 'success',
       });
       onClose();
@@ -92,10 +92,10 @@ export const ReceivePaymentPage: React.FC<ReceivePaymentPageProps> = ({
   };
 
   return (
-    <FlowPage title="Receive Payment" onClose={onClose}>
+    <FlowPage title="Take payment" onClose={onClose}>
       <FlowHeaderCard
         icon="wallet-outline"
-        title="Receive Payment"
+        title="Take payment"
         description="Collect money against what a customer owes"
         chip="Collection"
       />

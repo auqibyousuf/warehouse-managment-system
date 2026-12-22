@@ -131,7 +131,7 @@ export const CreateInvoicePage: React.FC<CreateInvoicePageProps> = ({ onClose })
       <FlowHeaderCard
         icon="receipt-outline"
         title="Create Sales Invoice"
-        description="Dispatch finished goods and record what was paid"
+        description="Sell your finished products and note what the customer paid"
         chip="Sales"
       />
 
@@ -151,7 +151,7 @@ export const CreateInvoicePage: React.FC<CreateInvoicePageProps> = ({ onClose })
           <SelectedCard
             icon="person-outline"
             title={customer.name}
-            subtitle={`Outstanding ${money(customer.outstandingBalance)}${customer.creditLimit ? ` · limit ${money(customer.creditLimit)}` : ''}`}
+            subtitle={`Pending ${money(customer.outstandingBalance)}${customer.creditLimit ? ` · limit ${money(customer.creditLimit)}` : ''}`}
           />
         )}
         {(pickingCustomer || !customer) && (

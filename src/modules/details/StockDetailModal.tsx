@@ -25,7 +25,7 @@ export interface StockDetailModalProps {
 const KIND: Record<string, string> = {
   raw_material: 'Raw material',
   packaging: 'Packaging',
-  finished_feed: 'Production item',
+  finished_feed: 'Finished product',
 };
 
 /** Full picture of one stock item: level, value, recent movements, and every action. */
@@ -62,7 +62,7 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({ visible, onC
           isFinished
             ? { label: 'Create Invoice', onPress: () => go(() => openSheet('create_sale')) }
             : {
-                label: item.isLowStock ? 'Reorder' : 'Add Stock',
+                label: item.isLowStock ? 'Buy more' : 'Add Stock',
                 onPress: () => go(() => openSheet('record_purchase', { itemId: item.id })),
               }
         }
@@ -85,7 +85,7 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({ visible, onC
                 valueColor: item.isLowStock ? 'warning' : 'primary',
               },
               {
-                label: isFinished ? 'Retail value' : 'Stock value',
+                label: isFinished ? 'Selling value' : 'Stock value',
                 value: money(item.currentStock * item.unitCostOrPrice),
               },
             ]}
@@ -100,7 +100,7 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({ visible, onC
             />
             <Row justify="space-between" style={{ marginTop: 6 }}>
               <Typography variant="caption" color="muted">
-                Safety minimum {num(item.minThreshold)} {item.unit}
+                Keep at least {num(item.minThreshold)} {item.unit}
               </Typography>
               <Typography variant="caption" color="muted">
                 {isFinished ? 'Retail' : 'Cost'} {money(item.unitCostOrPrice)} / {item.unit}
@@ -146,7 +146,7 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({ visible, onC
               />
             )}
             <Button
-              label="Count / Adjust"
+              label="Check / correct"
               variant="subtle"
               size="sm"
               leftIcon="swap-vertical-outline"

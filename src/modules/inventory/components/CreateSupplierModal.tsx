@@ -75,7 +75,7 @@ export const CreateSupplierModal: React.FC<CreateSupplierModalProps> = ({
         onClose();
       }}
       title="Add New Supplier / Vendor"
-      subtitle="Register vendor for raw material inward bills"
+      subtitle="Add a supplier you buy raw material from"
       primaryAction={{
         label: createSupplierMutation.isPending ? 'Saving...' : 'Register Supplier',
         onPress: handleSubmit,
@@ -91,7 +91,7 @@ export const CreateSupplierModal: React.FC<CreateSupplierModalProps> = ({
     >
       <Stack gap="md">
         <Typography variant="caption" color="muted">
-          Add vendor details to track payable accounts, delivery bills, and inward stock lots.
+          Add supplier details to track what you owe and your stock bills.
         </Typography>
 
         <TextInput

@@ -112,8 +112,8 @@ export const BatchDetailModal: React.FC<BatchDetailModalProps> = ({
         reason: 'Operator reversal from batch details',
       });
       setBannerAlert({
-        title: 'Batch reversed',
-        message: `${batch.batchNumber} reversed. Ingredients and packaging are back in stock.`,
+        title: 'Batch undone',
+        message: `${batch.batchNumber} undone. Materials and packing are back in stock.`,
         variant: 'warning',
       });
       setConfirming(false);
@@ -134,7 +134,7 @@ export const BatchDetailModal: React.FC<BatchDetailModalProps> = ({
         secondaryAction={{ label: 'Close', onPress: onClose }}
         primaryAction={
           reversed
-            ? { label: 'Run again', onPress: rerun }
+            ? { label: 'Repeat batch', onPress: rerun }
             : running
               ? {
                   label: 'Complete Batch',
@@ -144,7 +144,7 @@ export const BatchDetailModal: React.FC<BatchDetailModalProps> = ({
                   },
                   variant: 'success',
                 }
-              : { label: 'Run again', onPress: rerun }
+              : { label: 'Repeat batch', onPress: rerun }
         }
       >
         <Stack gap="md">
@@ -171,7 +171,7 @@ export const BatchDetailModal: React.FC<BatchDetailModalProps> = ({
               />
             )}
             <Button
-              label="Run again"
+              label="Repeat batch"
               variant="subtle"
               size="sm"
               leftIcon="repeat-outline"
@@ -275,7 +275,7 @@ export const BatchDetailModal: React.FC<BatchDetailModalProps> = ({
 
           {!reversed && (
             <Button
-              label={running ? 'Cancel run (keep record)' : 'Reverse batch (keep record)'}
+              label={running ? 'Cancel run (keep record)' : 'Undo batch (keep record)'}
               variant="ghost"
               size="sm"
               onPress={() => setConfirming(true)}
@@ -315,13 +315,13 @@ export const BatchDetailModal: React.FC<BatchDetailModalProps> = ({
         visible={confirming}
         onClose={() => setConfirming(false)}
         onConfirm={handleReverse}
-        title={running ? 'Cancel this run?' : 'Reverse this batch?'}
+        title={running ? 'Cancel this run?' : 'Undo this batch?'}
         message={
           running
             ? 'The loaded materials return to stock. Nothing was produced yet.'
             : `Ingredients and packaging return to stock and ${batch.unitsPacked} ${batch.outputUnit} of finished goods are removed. This cannot be done if they were already sold.`
         }
-        confirmLabel={running ? 'Cancel run' : 'Reverse Batch'}
+        confirmLabel={running ? 'Cancel run' : 'Undo batch'}
         cancelLabel="Keep Batch"
         isDestructive
         loading={reverse.isPending}

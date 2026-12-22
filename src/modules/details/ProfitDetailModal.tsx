@@ -73,7 +73,7 @@ export const ProfitDetailModal: React.FC<ProfitDetailModalProps> = ({
     <Modal
       visible={visible}
       onClose={onClose}
-      title="Operating profit"
+      title="Profit"
       subtitle={`Estimate for ${PERIOD_LABEL[selected]}`}
       secondaryAction={{ label: 'Close', onPress: onClose }}
       primaryAction={{
@@ -89,13 +89,13 @@ export const ProfitDetailModal: React.FC<ProfitDetailModalProps> = ({
 
         <Card variant="flat" padding="compact">
           <Stack gap="xs">
-            {line('Sales revenue', f?.salesRevenue ?? 0, '+', 'primary')}
-            {line('Cost of goods sold', f?.costOfGoodsSold ?? 0, '−', 'error')}
-            {line('Operating expenses', f?.operatingExpenses ?? 0, '−', 'error')}
+            {line('Sales', f?.salesRevenue ?? 0, '+', 'primary')}
+            {line('Cost of items sold', f?.costOfGoodsSold ?? 0, '−', 'error')}
+            {line('Running expenses', f?.operatingExpenses ?? 0, '−', 'error')}
             <Divider variant="subtle" spacing="xs" />
             <Row justify="space-between">
               <Typography variant="bodyMedium" weight="semibold" color="primary">
-                Estimated profit
+                Profit
               </Typography>
               <Typography variant="dataMedium" color={profit >= 0 ? 'success' : 'error'} tabular>
                 {money(profit)}
@@ -106,12 +106,12 @@ export const ProfitDetailModal: React.FC<ProfitDetailModalProps> = ({
 
         <Stack gap="xs">
           <Typography variant="bodySmall" color="secondary">
-            Cash collected: {money(f?.cashCollected ?? 0)}. Money received is not the same as
-            revenue, which counts when goods are invoiced.
+            Money received: {money(f?.cashCollected ?? 0)}. Sales are counted when you make the
+            invoice, not when the money comes.
           </Typography>
           <Typography variant="bodySmall" color="secondary">
-            Production cost this period: {money(f?.productionCost ?? 0)}. Unsold finished stock
-            stays in inventory and is not counted as cost of goods sold.
+            Cost of making this period: {money(f?.productionCost ?? 0)}. Stock you have not sold yet
+            is not counted as a cost.
           </Typography>
         </Stack>
 

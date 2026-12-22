@@ -82,7 +82,7 @@ export const BatchesScreen: React.FC = () => {
     <ScreenContainer refreshing={isRefetching} onRefresh={refetch}>
       <Stack gap="lg">
         <Button
-          label="+ Start New Batch"
+          label="+ New batch"
           size="lg"
           leftIcon="play-circle-outline"
           fullWidth
@@ -244,7 +244,7 @@ export const BatchesScreen: React.FC = () => {
                           },
                         ]),
                     {
-                      label: 'Run again',
+                      label: 'Repeat batch',
                       icon: 'repeat-outline' as const,
                       onPress: () => openSheet('start_batch', { rerunBatchId: b.id }),
                     },

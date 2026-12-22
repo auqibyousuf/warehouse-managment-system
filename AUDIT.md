@@ -167,3 +167,11 @@ Source: Stitch project "BatchIQ Warehouse Operations Manager" (20 screens, light
 - **No sample data anywhere in the app.** The sample business moved to `src/services/api/__fixtures__/sampleDatabase.ts` and is used only by tests. A new install is empty, with neutral settings (no business name, `$`, unit `units`, no alert levels) that the business edits.
 - **First run:** Home shows a welcome card with a progress bar and four steps (name the business, add materials, create a recipe, start a batch). Zero tiles, period chips and money cards stay hidden until there is data. Stock, Recipes, Invoices and Batches each have their own empty state with one clear action; the controls that do nothing yet (hero tiles, filters, summary) are hidden.
 - **Settings:** "Load sample data" is gone; "Start fresh" became "Erase all data".
+
+## 19. Linked costs, profit calculator, redesign (latest)
+
+- **One set of costing rules** (`src/utils/costing.ts`): a batch costs its materials, packing and every expense attached to it; a product's unit cost is the weighted average of its finished batches; an invoice locks the unit cost at the time of sale (`unitCostAtSale`); an expense attached to a finished batch is part of that batch's cost and is never counted again as a running expense. The dashboard now uses these rules. Before, cost of goods sold used one average for the whole period.
+- **Costs are linked.** The Add expense page can attach a cost to a batch; Complete batch takes labour, power and other costs and saves them as attached expenses; the batch sheet lists them and offers "Add a cost to this batch"; deleting a batch removes its attached costs.
+- **Profit calculator** (Home quick action and Manage list): start from a recipe or blank, edit materials, rates and other costs, add this month's running expenses per pack, enter output and selling price, then see profit, profit %, cost per pack, the no-profit-no-loss price and the price to charge for a wanted profit %. It uses the same calculation as the batch screens, so the numbers match.
+- **Redesign:** floating pill tab bar, gradient profit hero with real 7-day bars, quick actions, compact set-up banner, gradient result card on the calculator.
+- **Language:** plain, simple Indian English across labels and messages.

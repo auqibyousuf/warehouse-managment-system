@@ -37,7 +37,7 @@ export const PurchaseDetailModal: React.FC<PurchaseDetailModalProps> = ({
       await generatePurchaseBillPDF(purchase, settings);
       setBannerAlert({
         title: 'Purchase Voucher PDF Generated',
-        message: `Inward voucher ${purchase.purchaseNumber} is ready for sharing.`,
+        message: `Stock bill ${purchase.purchaseNumber} is ready for sharing.`,
         variant: 'success',
       });
     } catch (err: any) {
@@ -62,7 +62,7 @@ export const PurchaseDetailModal: React.FC<PurchaseDetailModalProps> = ({
     <Modal
       visible={visible}
       onClose={onClose}
-      title={`Inward Bill ${purchase.purchaseNumber}`}
+      title={`Stock bill ${purchase.purchaseNumber}`}
       subtitle={`Received on ${purchase.date}`}
       primaryAction={{
         label: downloading ? 'Generating PDF...' : 'Download & Share Voucher',
@@ -137,7 +137,7 @@ export const PurchaseDetailModal: React.FC<PurchaseDetailModalProps> = ({
             color="primary"
             style={{ marginBottom: theme.spacing.sm }}
           >
-            Material Inward Summary
+            Material received
           </Typography>
 
           <Row justify="space-between" align="center" style={{ paddingVertical: theme.spacing.sm }}>
@@ -174,7 +174,7 @@ export const PurchaseDetailModal: React.FC<PurchaseDetailModalProps> = ({
 
             <Row justify="space-between">
               <Typography variant="caption" color="secondary">
-                Payable Balance (Due):
+                Balance you owe:
               </Typography>
               <Typography
                 variant="caption"

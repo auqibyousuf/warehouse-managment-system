@@ -7,6 +7,9 @@ import { batchStatusView } from '../../utils/batchStatus';
 import { useMoney, useNumber } from '../../hooks/useMoney';
 import { useDashboardMetrics, useFactorySettings } from '../../hooks/api/useDashboard';
 import { GetStarted, GetStartedStep } from './GetStarted';
+import { ProfitHero } from './ProfitHero';
+import { QuickActions } from './QuickActions';
+import { router } from 'expo-router';
 import { useProductionBatches, useProductionSetups } from '../../hooks/api/useProduction';
 import { useIngredients, useInventoryItems } from '../../hooks/api/useInventory';
 import { useCustomers } from '../../hooks/api/useCustomers';
@@ -19,7 +22,6 @@ import {
   Row,
   Typography,
   Card,
-  Button,
   Badge,
   LoadingState,
   ChipPicker,
@@ -73,6 +75,13 @@ const StatTile: React.FC<StatTileProps> = ({
   </Card>
 );
 
+const PERIOD_TEXT: Record<FilterPeriod, string> = {
+  today: 'today',
+  this_week: 'this week',
+  this_month: 'this month',
+  all_time: 'so far',
+};
+
 const greeting = (hour: number) =>
   hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
 
@@ -101,6 +110,23 @@ export const DashboardScreen: React.FC = () => {
 
   const lowStock = useMemo(() => stock.filter((item) => item.isLowStock), [stock]);
   const alertItem = lowStock.find((item) => item.id !== dismissed) ?? null;
+  // Sales of the last seven days, from real invoices, for the little bars on the hero card.
+  const lastSevenDays = useMemo(() => {
+    const days = Array.from({ length: 7 }, (_, i) => {
+      const d = new Date();
+      d.setDate(d.getDate() - (6 - i));
+      return d;
+    });
+    return days.map((d) => {
+      const key = d.toISOString().split('T')[0];
+      return {
+        label: d.toLocaleDateString('en-IN', { weekday: 'short' }),
+        value: invoices
+          .filter((inv) => inv.paymentStatus !== 'cancelled' && inv.date === key)
+          .reduce((sum, inv) => sum + inv.totalAmount, 0),
+      };
+    });
+  }, [invoices]);
   const hasProfile = !!settings?.factoryName?.trim();
   const isFirstRun =
     ingredients.length === 0 &&
@@ -181,7 +207,7 @@ export const DashboardScreen: React.FC = () => {
         </Box>
 
         {/* First steps: until the business is named and has stock, a recipe and a first batch */}
-        {!allStepsDone && <GetStarted hero={isFirstRun} steps={steps} />}
+        {isFirstRun && <GetStarted hero steps={steps} />}
 
         {!isFirstRun && (
           <>
@@ -189,6 +215,43 @@ export const DashboardScreen: React.FC = () => {
               options={PERIOD_OPTIONS}
               selected={selectedPeriod}
               onSelect={(value) => setSelectedPeriod(value as FilterPeriod)}
+            />
+
+            <ProfitHero
+              periodLabel={PERIOD_TEXT[selectedPeriod]}
+              profit={finance?.estimatedOperatingProfit ?? 0}
+              sales={revenue}
+              costs={(finance?.costOfGoodsSold ?? 0) + (finance?.operatingExpenses ?? 0)}
+              pending={metrics?.sales.outstandingDues ?? 0}
+              days={lastSevenDays}
+              onPress={() => openSheet('profit_detail', { period: selectedPeriod })}
+            />
+
+            {!allStepsDone && <GetStarted compact steps={steps} />}
+
+            <QuickActions
+              actions={[
+                {
+                  label: 'New batch',
+                  icon: 'play-circle-outline',
+                  onPress: () => openSheet('start_batch'),
+                },
+                {
+                  label: 'Add stock',
+                  icon: 'download-outline',
+                  onPress: () => openSheet('record_purchase'),
+                },
+                {
+                  label: 'New bill',
+                  icon: 'receipt-outline',
+                  onPress: () => openSheet('create_sale'),
+                },
+                {
+                  label: 'Calculator',
+                  icon: 'calculator-outline',
+                  onPress: () => router.push('/calculator'),
+                },
+              ]}
             />
 
             {/* Overview: four equal tiles, each opens the place it summarises */}
@@ -225,7 +288,7 @@ export const DashboardScreen: React.FC = () => {
                   onPress={() => goToTab('stock')}
                 />
                 <StatTile
-                  label="Customer dues"
+                  label="Customers owe you"
                   icon="wallet"
                   tone={(metrics?.sales.outstandingDues ?? 0) > 0 ? 'warning' : 'success'}
                   value={money(metrics?.sales.outstandingDues ?? 0)}
@@ -256,34 +319,6 @@ export const DashboardScreen: React.FC = () => {
               </Card>
             )}
 
-            {/* Primary actions */}
-            <Stack gap="xs">
-              <Button
-                label="+ Start New Batch"
-                variant="primary"
-                size="lg"
-                leftIcon="play-circle-outline"
-                fullWidth
-                onPress={() => openSheet('start_batch')}
-              />
-              <Row gap="sm">
-                <Button
-                  label="Add / Use Stock"
-                  variant="secondary"
-                  leftIcon="archive-outline"
-                  style={{ flex: 1 }}
-                  onPress={() => goToTab('stock')}
-                />
-                <Button
-                  label="New Invoice"
-                  variant="secondary"
-                  leftIcon="receipt-outline"
-                  style={{ flex: 1 }}
-                  onPress={() => openSheet('create_sale')}
-                />
-              </Row>
-            </Stack>
-
             {/* Low-stock alert */}
             {alertItem && (
               <Card tone="warning" padding="compact">
@@ -312,7 +347,7 @@ export const DashboardScreen: React.FC = () => {
                         accessibilityLabel={`Reorder ${alertItem.name}`}
                       >
                         <Typography variant="bodySmall" weight="semibold" color="warning">
-                          Reorder Now →
+                          Buy more →
                         </Typography>
                       </Pressable>
                       <Pressable
@@ -382,7 +417,7 @@ export const DashboardScreen: React.FC = () => {
               <Row justify="space-between" align="center">
                 <Row gap="xs" align="center">
                   <Typography variant="title" color="primary">
-                    Recent batch runs
+                    Recent batches
                   </Typography>
                   <Badge label={String(batches.length)} variant="neutral" size="sm" />
                 </Row>
@@ -399,7 +434,7 @@ export const DashboardScreen: React.FC = () => {
               {recentBatches.length === 0 ? (
                 <Card variant="flat" padding="compact">
                   <Typography variant="bodySmall" color="secondary">
-                    No batches yet. Tap &quot;Start New Batch&quot; to run your first one.
+                    No batch yet. Tap &quot;New batch&quot; to make your first one.
                   </Typography>
                 </Card>
               ) : (
@@ -451,7 +486,7 @@ export const DashboardScreen: React.FC = () => {
               <Card variant="elevated" padding="compact" onPress={() => goToTab('invoices')}>
                 <Row justify="space-between" align="center">
                   <Typography variant="bodySmall" color="secondary">
-                    Sales billed
+                    Sales made
                   </Typography>
                   <Typography variant="dataLarge" color="primary" tabular>
                     {money(revenue)}
@@ -462,10 +497,10 @@ export const DashboardScreen: React.FC = () => {
                 </Box>
                 <Row justify="space-between" style={{ marginTop: theme.spacing.xs }}>
                   <Typography variant="bodySmall" color="success">
-                    Collected {money(collected)}
+                    Received {money(collected)}
                   </Typography>
                   <Typography variant="bodySmall" color="warning">
-                    Due {money(metrics?.sales.outstandingDues ?? 0)}
+                    Pending {money(metrics?.sales.outstandingDues ?? 0)}
                   </Typography>
                 </Row>
               </Card>
@@ -478,7 +513,7 @@ export const DashboardScreen: React.FC = () => {
                 <Row justify="space-between" align="center">
                   <Box>
                     <Typography variant="bodySmall" color="secondary">
-                      Estimated operating profit
+                      Profit (estimate)
                     </Typography>
                     <Typography
                       variant="dataLarge"

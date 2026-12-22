@@ -102,8 +102,8 @@ export const EditBatchPage: React.FC<EditBatchPageProps> = ({ onClose, batchId }
       <FlowPage title="Edit Batch" onClose={onClose}>
         <Card padding="normal">
           <Typography variant="bodySmall" color="secondary">
-            {batch.batchNumber} was cancelled, so it cannot be edited. Use Run again to start a new
-            one from it.
+            {batch.batchNumber} was cancelled, so it cannot be edited. Use Repeat batch to start a
+            new one from it.
           </Typography>
           <Button label="Close" variant="ghost" onPress={onClose} />
         </Card>

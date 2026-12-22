@@ -22,7 +22,7 @@ export interface CountStockPageProps {
   preselectedItemId?: string | null;
 }
 
-/** Count Stock: correct the system to the physical count; leaves a permanent ledger entry. */
+/** Check stock: correct the system to the physical count; leaves a permanent ledger entry. */
 export const CountStockPage: React.FC<CountStockPageProps> = ({ onClose, preselectedItemId }) => {
   const num = useNumber();
   const { data: items = [] } = useInventoryItems();
@@ -62,10 +62,10 @@ export const CountStockPage: React.FC<CountStockPageProps> = ({ onClose, presele
   };
 
   return (
-    <FlowPage title="Count Stock" onClose={onClose}>
+    <FlowPage title="Check stock" onClose={onClose}>
       <FlowHeaderCard
         icon="clipboard-outline"
-        title="Physical Count"
+        title="Stock check"
         description="Match the system to what is actually on the floor"
         chip="Audit"
       />

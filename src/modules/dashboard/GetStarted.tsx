@@ -25,13 +25,35 @@ export interface GetStartedProps {
   steps: GetStartedStep[];
   /** Full welcome card for a brand-new business; compact checklist once it has begun. */
   hero?: boolean;
+  /** One slim row showing only the next step, for a business that has already begun. */
+  compact?: boolean;
 }
 
 /** Guides a new business from nothing to its first batch. Every step is a real, tickable state. */
-export const GetStarted: React.FC<GetStartedProps> = ({ steps, hero }) => {
+export const GetStarted: React.FC<GetStartedProps> = ({ steps, hero, compact }) => {
   const colors = useColors();
   const done = steps.filter((s) => s.done).length;
   const current = steps.findIndex((s) => !s.done);
+
+  if (compact && current >= 0) {
+    const next = steps[current];
+    return (
+      <Card variant="elevated" padding="compact">
+        <Row gap="md" align="center">
+          <IconTile icon="flag" tone="primary" size={40} />
+          <Box flex={1}>
+            <Typography variant="title" color="primary">
+              {next.title}
+            </Typography>
+            <Typography variant="caption" color="muted">
+              Step {done + 1} of {steps.length} · {next.description}
+            </Typography>
+          </Box>
+          <Button label={next.action} size="sm" onPress={next.onPress} />
+        </Row>
+      </Card>
+    );
+  }
 
   return (
     <Card variant="elevated" padding="normal">

@@ -101,7 +101,7 @@ export const AddStockPage: React.FC<AddStockPageProps> = ({ onClose, preselected
       <FlowHeaderCard
         icon="download-outline"
         tone="success"
-        title="Add inward stock"
+        title="Add stock received"
         description="Record a delivery or raw material receipt"
       />
 

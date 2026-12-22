@@ -18,7 +18,7 @@ export interface OptionGridProps<T extends string> {
   tone?: 'primary' | 'warning';
 }
 
-/** Two-column choice tiles (Stitch "Reason for deduction"). */
+/** Two-column choice tiles (Stitch "Why are you using it"). */
 export const OptionGrid = <T extends string>({
   options,
   selected,

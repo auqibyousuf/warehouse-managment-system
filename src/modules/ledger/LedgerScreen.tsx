@@ -65,7 +65,7 @@ export const LedgerScreen: React.FC<LedgerScreenProps> = ({
       />
     ) : activeTab === 'payments' ? (
       <Button
-        label="Receive Payment"
+        label="Take payment"
         variant="primary"
         leftIcon="cash-outline"
         onPress={() => openSheet('record_payment')}
@@ -164,7 +164,7 @@ export const LedgerScreen: React.FC<LedgerScreenProps> = ({
             <EmptyState
               title="No payments yet"
               description="Payments you receive against invoices appear here."
-              actionLabel="+ Receive Payment"
+              actionLabel="+ Take payment"
               onAction={() => openSheet('record_payment')}
             />
           ) : null

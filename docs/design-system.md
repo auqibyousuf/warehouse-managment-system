@@ -159,3 +159,18 @@ The main actions are full pages, not modals: **Add Stock**, **Use Stock**, **Sta
 - `src/constants/units.ts`: the only place unit presets live. They are suggestions; every unit field accepts custom text.
 - `useNumber()` and `useMoney()`: all number and currency formatting follows the business currency. Never call `toLocaleString` with a fixed locale in a component.
 - `useTaxIdLabel()`: what the business calls its tax number (GST, VAT, EIN). Never hard-code a tax name in a label.
+
+## Look and feel, 2026 refresh
+
+- **Floating pill tab bar.** The active tab opens to show its name; the others are icons. Five tabs: Home, Batches, Recipes, Stock, Invoices.
+- **Hero card.** `HeroCard` is the one gradient (indigo to violet, `colors.hero`) and is used for the thing that matters most on a screen: profit on Home, the result on the calculator.
+- **Quick actions.** Four big tiles for daily jobs on Home. Everything else is a normal card.
+- **Press feedback.** Buttons, tiles and the hero card shrink slightly when pressed.
+- **Real data only.** The little bars on the Home hero are the last seven days of real invoices.
+
+## Writing rules (simple Indian English)
+
+- Short, plain words. Write "profit", not "gain" or "margin"; "pending", not "outstanding" or "dues"; "stock received", not "inward"; "undo", not "reverse"; "running expenses", not "operating expenses".
+- Indian spelling where it differs: labour, cheque, colour, organise.
+- Say what will happen, in the order it happens. One idea per sentence.
+- Never use accounting or factory jargon in a label. If a term is needed, explain it in one line under it.

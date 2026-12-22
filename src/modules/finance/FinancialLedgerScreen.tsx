@@ -182,7 +182,7 @@ export const FinancialLedgerScreen: React.FC = () => {
       keyExtractor={(row) => row.id}
       placeholder={
         loading ? (
-          <LoadingState message="Loading ledger..." />
+          <LoadingState message="Loading accounts..." />
         ) : visible.length === 0 ? (
           <EmptyState
             title="No transactions"

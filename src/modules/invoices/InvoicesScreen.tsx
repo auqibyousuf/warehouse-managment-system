@@ -231,7 +231,7 @@ export const InvoicesScreen: React.FC = () => {
       </Card>
 
       <Button
-        label="+ New Invoice / Dispatch Bill"
+        label="+ New invoice"
         variant="primary"
         size="lg"
         leftIcon="document-text-outline"
