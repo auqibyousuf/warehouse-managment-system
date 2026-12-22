@@ -5,8 +5,10 @@ import { router } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { openSheet } from '../../navigation/sheets';
 import { theme } from '../../theme';
-import { clearDatabase, exportDatabase, importDatabase } from '../../services/api/mockDatabase';
-import { pickBackupFile, saveBackupFile } from '../../utils/backupFile';
+import { clearDatabase, importDatabase } from '../../services/api/mockDatabase';
+import { pickBackupFile } from '../../utils/backupFile';
+import { useBackup } from '../../hooks/useBackup';
+import { daysSinceBackup } from '../../utils/backupReminder';
 import { useFactorySettings } from '../../hooks/api/useDashboard';
 import { useAppStore } from '../../stores/useAppStore';
 import {
@@ -31,18 +33,8 @@ export const SettingsScreen: React.FC = () => {
   const queryClient = useQueryClient();
   const [confirm, setConfirm] = useState<'clear' | null>(null);
 
-  const handleBackup = async () => {
-    try {
-      await saveBackupFile(exportDatabase());
-      setBannerAlert({
-        title: 'Backup ready',
-        message: 'Keep the file somewhere safe. You can restore it here later.',
-        variant: 'success',
-      });
-    } catch (err: any) {
-      setBannerAlert({ title: 'Backup failed', message: err.message, variant: 'danger' });
-    }
-  };
+  const handleBackup = useBackup();
+  const lastBackup = daysSinceBackup(settings?.lastBackupAt);
 
   const handleRestore = async () => {
     try {
@@ -224,8 +216,11 @@ export const SettingsScreen: React.FC = () => {
               color="secondary"
               style={{ marginBottom: theme.spacing.md }}
             >
-              Your records live only on this device. Save a backup file regularly, and restore it
+              Your records live only on this phone. Save a backup file every week, and restore it
               here if you change phones or lose data.
+              {lastBackup === null
+                ? ' You have not saved a backup yet.'
+                : ` Last backup: ${lastBackup === 0 ? 'today' : `${lastBackup} days ago`}.`}
             </Typography>
 
             <Row gap="sm" wrap>

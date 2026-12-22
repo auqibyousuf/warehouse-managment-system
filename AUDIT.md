@@ -205,7 +205,10 @@ Method: the five roles each checked their part. Business logic was run end to en
 
 **Verified working:** stock movements balance after purchases, batches, sales, cancellations and deletions; a failed action leaves data untouched; an invoice locks the cost at sale; costs attached to a batch are counted once; backup and restore return identical books; the profit on Home equals sales minus cost of items sold minus running expenses.
 
-**Not verified, and the real risks left**
-- Nothing has been run on a phone or in a release build (gradient cards, pill tab bar, sheet dragging, PDF sharing, file picker).
-- Data lives on one device. A lost phone with no backup loses everything, so take a backup regularly.
-- `expo-doctor` reports 18 packages a little behind the SDK. They are patch updates; update them with `npx expo install --fix` and test before relying on them.
+**Follow-up fixes (second pass)**
+- **Backup reminder.** Home now shows "Save a backup" when there is data and the last backup is missing or a week old; saving from Home or Settings records the date. This answers the one-device risk.
+- **Packages.** The 18 out-of-date Expo SDK 58 packages were updated to the compatible versions (`npx expo install --fix`); `expo-doctor` now passes 20 of 20 checks, and the books test, lint, types and the 17-step browser run all pass on the new versions.
+
+**Still not verified**
+- Nothing has been run on a phone or in a release build (gradient cards, pill tab bar, sheet dragging, PDF sharing, file picker). That needs a device.
+- Data still lives on one phone; the reminder helps, but a backup file kept off the phone is the real protection.

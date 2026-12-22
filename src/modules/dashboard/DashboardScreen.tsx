@@ -9,6 +9,8 @@ import { useMoney, useNumber } from '../../hooks/useMoney';
 import { useDashboardMetrics, useFactorySettings } from '../../hooks/api/useDashboard';
 import { GetStarted, GetStartedStep } from './GetStarted';
 import { ProfitHero } from './ProfitHero';
+import { useBackup } from '../../hooks/useBackup';
+import { backupDue, daysSinceBackup } from '../../utils/backupReminder';
 import { QuickActions } from './QuickActions';
 import { router } from 'expo-router';
 import { useProductionBatches, useProductionSetups } from '../../hooks/api/useProduction';
@@ -24,6 +26,7 @@ import {
   Typography,
   Card,
   Badge,
+  Button,
   LoadingState,
   ChipPicker,
   ProgressBar,
@@ -128,6 +131,7 @@ export const DashboardScreen: React.FC = () => {
       };
     });
   }, [invoices]);
+  const saveBackup = useBackup();
   const hasProfile = !!settings?.factoryName?.trim();
   const isFirstRun =
     ingredients.length === 0 &&
@@ -135,6 +139,8 @@ export const DashboardScreen: React.FC = () => {
     batches.length === 0 &&
     customers.length === 0 &&
     invoices.length === 0;
+  const needsBackup = !isFirstRun && backupDue(true, settings?.lastBackupAt);
+  const backupAge = daysSinceBackup(settings?.lastBackupAt);
   const steps: GetStartedStep[] = [
     {
       done: hasProfile,
@@ -226,6 +232,26 @@ export const DashboardScreen: React.FC = () => {
               days={lastSevenDays}
               onPress={() => openSheet('profit_detail', { period: selectedPeriod })}
             />
+
+            {needsBackup && (
+              <Card tone="warning" padding="compact">
+                <Row gap="sm" align="center">
+                  <IconTile icon="cloud-upload" tone="warning" size={40} />
+                  <Box flex={1}>
+                    <Typography variant="title" color="primary">
+                      Save a backup
+                    </Typography>
+                    <Typography variant="caption" color="secondary">
+                      Your data is only on this phone.{' '}
+                      {backupAge === null
+                        ? 'You have not saved a backup yet.'
+                        : `Last backup was ${backupAge} days ago.`}
+                    </Typography>
+                  </Box>
+                  <Button label="Save" size="sm" onPress={saveBackup} />
+                </Row>
+              </Card>
+            )}
 
             {!allStepsDone && <GetStarted compact steps={steps} />}
 

@@ -111,6 +111,12 @@ export const persistDB = (): void => snapshots.scheduleSave(() => db);
 
 export const getDB = (): DatabaseState => db;
 
+/** Remember that a backup was just saved. */
+export const markBackupDone = (): void => {
+  db.settings.lastBackupAt = new Date().toISOString();
+  snapshots.saveNow(db);
+};
+
 /** Write now instead of waiting for the short delay, e.g. when the app goes to the background. */
 export const flushDB = (): void => snapshots.saveNow(db);
 
