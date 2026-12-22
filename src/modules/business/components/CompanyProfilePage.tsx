@@ -1,3 +1,4 @@
+import { DEFAULT_CURRENCY_SYMBOL } from '../../../utils/money';
 import React, { useEffect, useRef } from 'react';
 import { useTaxIdLabel } from '../../../hooks/useTaxIdLabel';
 import { useForm, Controller } from 'react-hook-form';
@@ -46,7 +47,7 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({ onClose 
       accountNumber: '',
       ifscCode: '',
       termsAndConditions: '',
-      currencySymbol: '₹',
+      currencySymbol: DEFAULT_CURRENCY_SYMBOL,
       defaultUnitName: 'units',
       defaultBaseUnit: 'kg',
       defaultUnitSize: '1',
@@ -71,7 +72,7 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({ onClose 
         accountNumber: settings.accountNumber || '',
         ifscCode: settings.ifscCode || '',
         termsAndConditions: settings.termsAndConditions || '',
-        currencySymbol: settings.currencySymbol || '₹',
+        currencySymbol: settings.currencySymbol || DEFAULT_CURRENCY_SYMBOL,
         defaultUnitName: settings.defaultUnitName || 'units',
         defaultBaseUnit: settings.defaultBaseUnit || 'kg',
         defaultUnitSize: String(settings.defaultUnitSize ?? 1),

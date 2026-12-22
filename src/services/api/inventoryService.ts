@@ -4,6 +4,9 @@
  */
 
 import { getDB } from './mockDatabase';
+import { roundMoney } from '../../utils/money';
+import { isLowStock } from '../../utils/stockLevels';
+import { todayKey } from '../../utils/dates';
 import { simulateNetwork, generateId, nextDocumentNumber } from './apiClient';
 import { Ingredient, Product, InventoryMovement, Purchase, StockUnit } from '../../types';
 
@@ -19,7 +22,8 @@ export interface UnifiedStockItem {
 }
 
 export interface RecordPurchaseInput {
-  supplierId: string;
+  /** Leave out for a cash or market purchase with no supplier; it must then be paid in full. */
+  supplierId?: string;
   itemId: string;
   quantity: number;
   unitPrice: number;
@@ -53,7 +57,7 @@ export const inventoryService = {
           unit: ing.unit,
           unitCostOrPrice: ing.unitCost,
           minThreshold: ing.minThreshold,
-          isLowStock: ing.currentStock <= ing.minThreshold,
+          isLowStock: isLowStock(ing.currentStock, ing.minThreshold),
         });
       }
 
@@ -64,7 +68,7 @@ export const inventoryService = {
             : (prod.currentStockBags ?? 0);
         const unit = prod.outputUnit || 'units';
         const price = prod.sellingPricePerUnit || prod.sellingPricePerBag || 0;
-        const threshold = db.settings.lowUnitsThreshold || db.settings.lowBagsThreshold || 100;
+        const threshold = db.settings.lowUnitsThreshold || db.settings.lowBagsThreshold || 0;
         unified.push({
           id: prod.id,
           name: prod.name,
@@ -73,7 +77,7 @@ export const inventoryService = {
           unit,
           unitCostOrPrice: price,
           minThreshold: threshold,
-          isLowStock: stock <= threshold,
+          isLowStock: isLowStock(stock, threshold),
         });
       }
 
@@ -111,24 +115,36 @@ export const inventoryService = {
   recordPurchase: async (input: RecordPurchaseInput): Promise<Purchase> => {
     return simulateNetwork(() => {
       const db = getDB();
-      const supplier = db.suppliers.find((s) => s.id === input.supplierId);
-      if (!supplier) throw new Error('Supplier not found');
+      const supplier = input.supplierId
+        ? db.suppliers.find((s) => s.id === input.supplierId)
+        : undefined;
+      if (input.supplierId && !supplier) throw new Error('Supplier not found');
 
       const item = db.ingredients.find((i) => i.id === input.itemId);
       if (!item) throw new Error('Inventory material not found');
 
-      const totalAmount = input.quantity * input.unitPrice;
-      const balanceDue = Math.max(0, totalAmount - input.amountPaid);
+      const totalAmount = roundMoney(input.quantity * input.unitPrice);
+      const balanceDue = roundMoney(Math.max(0, totalAmount - input.amountPaid));
+      if (!supplier && balanceDue > 0) {
+        throw new Error('Choose a supplier to keep an unpaid amount, or pay the full amount.');
+      }
       const paymentStatus =
         input.amountPaid >= totalAmount ? 'paid' : input.amountPaid > 0 ? 'partial' : 'unpaid';
 
-      // Update item stock
+      // Cost of one unit is the weighted average of what is in stock and what just came in, so a
+      // cheaper or dearer purchase moves the cost fairly instead of replacing it.
+      const heldUnits = Math.max(item.currentStock, 0);
+      const newUnits = heldUnits + input.quantity;
+      item.unitCost =
+        newUnits > 0
+          ? Math.round(
+              ((heldUnits * item.unitCost + input.quantity * input.unitPrice) / newUnits) * 10000,
+            ) / 10000
+          : input.unitPrice;
       item.currentStock += input.quantity;
-      // Update item unit cost if different
-      item.unitCost = input.unitPrice;
 
       // Update supplier balance
-      supplier.balanceDue += balanceDue;
+      if (supplier) supplier.balanceDue = roundMoney(supplier.balanceDue + balanceDue);
 
       const purchaseId = generateId('pur');
       const purchaseNumber = nextDocumentNumber(
@@ -140,9 +156,9 @@ export const inventoryService = {
         id: purchaseId,
         purchaseNumber,
         date: input.date,
-        supplierId: supplier.id,
-        supplierName: supplier.name,
-        supplierPhone: input.supplierPhone || supplier.phone,
+        supplierId: supplier?.id ?? '',
+        supplierName: supplier?.name ?? 'No supplier (cash)',
+        supplierPhone: input.supplierPhone || supplier?.phone,
         billNumber: input.billNumber,
         itemId: item.id,
         itemName: item.name,
@@ -171,7 +187,9 @@ export const inventoryService = {
         direction: 'in',
         referenceType: 'purchase',
         referenceId: purchaseId,
-        notes: input.notes || `Received from ${supplier.name} at ₹${input.unitPrice}/${item.unit}`,
+        notes:
+          input.notes ||
+          `Received${supplier ? ` from ${supplier.name}` : ''} at ${db.settings.currencySymbol || '$'}${input.unitPrice}/${item.unit}`,
       });
 
       return newPurchase;
@@ -277,7 +295,7 @@ export const inventoryService = {
       ing.currentStock -= input.quantity;
       db.movements.unshift({
         id: generateId('mov'),
-        date: new Date().toISOString().split('T')[0],
+        date: todayKey(),
         itemId: ing.id,
         itemName: ing.name,
         itemType: ing.category,
@@ -313,7 +331,7 @@ export const inventoryService = {
 
         db.movements.unshift({
           id: generateId('mov'),
-          date: new Date().toISOString().split('T')[0],
+          date: todayKey(),
           itemId: prod.id,
           itemName: prod.name,
           itemType: 'finished_feed',
@@ -333,7 +351,7 @@ export const inventoryService = {
 
         db.movements.unshift({
           id: generateId('mov'),
-          date: new Date().toISOString().split('T')[0],
+          date: todayKey(),
           itemId: ing.id,
           itemName: ing.name,
           itemType: ing.category,
@@ -367,7 +385,7 @@ export const inventoryService = {
         unit: input.unit || 'kg',
         unitCost: Number(input.unitCost) || 0,
         currentStock: Number(input.initialStock) || 0,
-        minThreshold: Number(input.minThreshold) || 100,
+        minThreshold: Number(input.minThreshold) || 0,
         isActive: true,
       };
       db.ingredients.push(newIng);
@@ -375,7 +393,7 @@ export const inventoryService = {
       if (newIng.currentStock > 0) {
         db.movements.unshift({
           id: generateId('mov'),
-          date: new Date().toISOString().split('T')[0],
+          date: todayKey(),
           itemId: newIng.id,
           itemName: newIng.name,
           itemType: newIng.category,
@@ -419,7 +437,7 @@ export const inventoryService = {
           ing.currentStock = Number(input.currentStock);
           db.movements.unshift({
             id: generateId('mov'),
-            date: new Date().toISOString().split('T')[0],
+            date: todayKey(),
             itemId: ing.id,
             itemName: ing.name,
             itemType: ing.category,

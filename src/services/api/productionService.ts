@@ -4,6 +4,7 @@
  */
 
 import { getDB, DatabaseState } from './mockDatabase';
+import { todayKey } from '../../utils/dates';
 import { simulateNetwork, generateId, nextDocumentNumber } from './apiClient';
 import {
   Product,
@@ -124,7 +125,7 @@ const reverseInDb = (db: DatabaseState, batch: ProductionBatch, reason?: string)
     }
     db.movements.unshift({
       id: generateId('mov'),
-      date: new Date().toISOString().split('T')[0],
+      date: todayKey(),
       itemId: item.ingredientId,
       itemName: item.ingredientName,
       itemType: 'raw_material',
@@ -144,7 +145,7 @@ const reverseInDb = (db: DatabaseState, batch: ProductionBatch, reason?: string)
     bagItem.currentStock += returnPackaging;
     db.movements.unshift({
       id: generateId('mov'),
-      date: new Date().toISOString().split('T')[0],
+      date: todayKey(),
       itemId: bagItem.id,
       itemName: bagItem.name,
       itemType: 'packaging',
@@ -167,7 +168,7 @@ const reverseInDb = (db: DatabaseState, batch: ProductionBatch, reason?: string)
 
     db.movements.unshift({
       id: generateId('mov'),
-      date: new Date().toISOString().split('T')[0],
+      date: todayKey(),
       itemId: product.id,
       itemName: product.name,
       itemType: 'finished_goods',
@@ -302,7 +303,7 @@ export const productionService = {
         status: 'active',
         outputPerHour: input.outputPerHour,
         version: 1,
-        effectiveDate: new Date().toISOString().split('T')[0],
+        effectiveDate: todayKey(),
         notes: input.notes,
         recipeItems,
       };
@@ -366,7 +367,7 @@ export const productionService = {
         version: existing.version + 1,
         recipeItems,
         notes: input.notes !== undefined ? input.notes : existing.notes,
-        effectiveDate: new Date().toISOString().split('T')[0],
+        effectiveDate: todayKey(),
       };
 
       db.setups[index] = updatedSetup;
@@ -429,13 +430,13 @@ export const productionService = {
         db.settings.defaultUnitName ||
         'units';
       const unitsPacked =
-        input.unitsPacked !== undefined ? input.unitsPacked : input.bagsPacked || 50;
+        input.unitsPacked !== undefined ? input.unitsPacked : input.bagsPacked || 0;
       const packagingUsedUnits =
         input.packagingUsedUnits !== undefined
           ? input.packagingUsedUnits
           : input.packagingUsedBags || unitsPacked;
       const baseUnit = input.baseUnit || setup.baseUnit || product.baseUnit || 'kg';
-      const unitSize = setup.unitSize || product.unitSize || product.bagWeightKg || 20;
+      const unitSize = setup.unitSize || product.unitSize || product.bagWeightKg || 1;
       const actualFinishedQuantity =
         input.actualFinishedQuantity !== undefined
           ? input.actualFinishedQuantity
@@ -704,7 +705,7 @@ export const productionService = {
       const product = db.products.find((p) => p.id === batch.productId);
       if (!product) throw new Error('Associated product not found');
 
-      const today = input.date ?? new Date().toISOString().split('T')[0];
+      const today = input.date ?? todayKey();
       const outputUnit = input.outputUnit || batch.outputUnit || 'units';
       const baseUnit = input.baseUnit || batch.baseUnit || 'kg';
       const finished = input.actualFinishedQuantity ?? input.unitsPacked * (input.unitSize ?? 0);
@@ -855,7 +856,7 @@ export const productionService = {
           product.currentStockUnits = onHand + delta;
           product.currentStockBags = product.currentStockUnits;
           if (packaging) packaging.currentStock -= delta;
-          const date = new Date().toISOString().split('T')[0];
+          const date = todayKey();
           db.movements.unshift({
             id: generateId('mov'),
             date,
@@ -921,7 +922,7 @@ export const productionService = {
                 ing.currentStock -= diff;
                 db.movements.unshift({
                   id: generateId('mov'),
-                  date: batch.date || new Date().toISOString().split('T')[0],
+                  date: batch.date || todayKey(),
                   itemId: ing.id,
                   itemName: ing.name,
                   itemType: ing.category,

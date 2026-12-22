@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { todayKey } from '../../../utils/dates';
 import { useNumber } from '../../../hooks/useMoney';
 import { useColors } from '../../../theme';
 import { openSheet } from '../../../navigation/sheets';
@@ -162,7 +163,7 @@ export const StartBatchPage: React.FC<StartBatchPageProps> = ({
     try {
       await startRun.mutateAsync({
         setupId: setup.id,
-        date: new Date().toISOString().split('T')[0],
+        date: todayKey(),
         actualItems: rows.map((r) => ({
           ingredientId: r.ri.ingredientId,
           actualQuantity: r.required,

@@ -1,6 +1,6 @@
 import '../../global.css';
 import React, { useEffect, useMemo } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { AppState, View, StyleSheet } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
@@ -20,6 +20,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { PanelUIProvider } from 'panelui-native';
 import { ThemeProvider, useColors, ColorTokens } from '../theme';
 import { useAppStore } from '../stores/useAppStore';
+import { flushDB } from '../services/api/mockDatabase';
 import { FeedbackBanner, Box, ErrorState } from '../components';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -84,6 +85,15 @@ export default function RootLayout() {
   useEffect(() => {
     if (fontsLoaded || fontError) SplashScreen.hideAsync().catch(() => {});
   }, [fontsLoaded, fontError]);
+
+  // Save at once when the app leaves the screen, so the last change is never lost if the phone
+  // kills the app before the short save delay ends.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') flushDB();
+    });
+    return () => sub.remove();
+  }, []);
 
   // Wait for the type system so text never flashes in a fallback face.
   if (!fontsLoaded && !fontError) return null;

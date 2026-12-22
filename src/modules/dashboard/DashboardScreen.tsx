@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { localDateKey } from '../../utils/dates';
 import { Pressable, StyleSheet } from 'react-native';
 import { openSheet } from '../../navigation/sheets';
 import { goToTab } from '../../navigation/routes';
@@ -118,7 +119,7 @@ export const DashboardScreen: React.FC = () => {
       return d;
     });
     return days.map((d) => {
-      const key = d.toISOString().split('T')[0];
+      const key = localDateKey(d);
       return {
         label: d.toLocaleDateString('en-IN', { weekday: 'short' }),
         value: invoices
@@ -174,11 +175,10 @@ export const DashboardScreen: React.FC = () => {
         .sort((a, b) => b.outstandingBalance - a.outstandingBalance),
     [customers],
   );
-  const today = now.toISOString().split('T')[0];
-  const overdue = useMemo(
-    () => invoices.filter((i) => i.balanceDue > 0 && i.dueDate && i.dueDate < today),
-    [invoices, today],
-  );
+  const overdue = useMemo(() => {
+    const today = localDateKey(new Date());
+    return invoices.filter((i) => i.balanceDue > 0 && i.dueDate && i.dueDate < today);
+  }, [invoices]);
 
   if (isLoading && !metrics) {
     return (

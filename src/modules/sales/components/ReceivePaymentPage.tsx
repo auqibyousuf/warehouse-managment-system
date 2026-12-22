@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { todayKey } from '../../../utils/dates';
 import { useMoney, useCurrencySymbol, useNumber } from '../../../hooks/useMoney';
 import { useRecordPayment, useSalesInvoices } from '../../../hooks/api/useSales';
 import { useCustomers } from '../../../hooks/api/useCustomers';
@@ -77,7 +78,7 @@ export const ReceivePaymentPage: React.FC<ReceivePaymentPageProps> = ({
         invoiceId: invoice?.id,
         amount: value,
         paymentMethod: method,
-        date: new Date().toISOString().split('T')[0],
+        date: todayKey(),
         notes: notes.trim(),
       });
       setBannerAlert({

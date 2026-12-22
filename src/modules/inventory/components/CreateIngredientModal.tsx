@@ -33,7 +33,7 @@ export const CreateIngredientModal: React.FC<CreateIngredientModalProps> = ({
   const [unit, setUnit] = useState('kg');
   const [unitCost, setUnitCost] = useState('');
   const [initialStock, setInitialStock] = useState('0');
-  const [minThreshold, setMinThreshold] = useState('100');
+  const [minThreshold, setMinThreshold] = useState('');
   const [error, setError] = useState('');
 
   const handleReset = () => {
@@ -182,12 +182,12 @@ export const CreateIngredientModal: React.FC<CreateIngredientModalProps> = ({
 
         {/* Alert Threshold */}
         <TextInput
-          label={`Low Stock Alert Threshold (${unit})`}
+          label={`Alert me when stock is below (${unit})`}
           value={minThreshold}
           onChangeText={setMinThreshold}
           keyboardType="numeric"
           suffix={unit}
-          hint="Warning triggers when inventory falls below this amount"
+          hint="Optional. Leave empty if you do not want an alert."
         />
       </Stack>
     </Modal>

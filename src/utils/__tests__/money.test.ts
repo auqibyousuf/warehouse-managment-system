@@ -1,4 +1,4 @@
-import { formatMoney, formatNumber } from '../money';
+import { formatMoney, formatNumber, currencyForRegion } from '../money';
 
 describe('money formatting', () => {
   it('uses lakh grouping for the rupee', () => {
@@ -19,5 +19,22 @@ describe('money formatting', () => {
   it('never prints NaN', () => {
     expect(formatNumber(Number.NaN, '₹')).toBe('0');
     expect(formatMoney(Number.POSITIVE_INFINITY, '₹')).toBe('₹0');
+  });
+});
+
+describe('starting currency', () => {
+  it('follows the phone region and falls back to dollars', () => {
+    expect(currencyForRegion('en-IN')).toBe('₹');
+    expect(currencyForRegion('en-GB')).toBe('£');
+    expect(currencyForRegion('en-AE')).toBe('AED');
+    expect(currencyForRegion('xx')).toBe('$');
+  });
+});
+
+describe('losses', () => {
+  it('puts the minus sign before the currency symbol', () => {
+    expect(formatMoney(-500, '₹')).toBe('-₹500');
+    expect(formatMoney(-1234.5, '$')).toBe('-$1,234.5');
+    expect(formatMoney(0, '₹')).toBe('₹0');
   });
 });

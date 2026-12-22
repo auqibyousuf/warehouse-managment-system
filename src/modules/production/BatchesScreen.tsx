@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { monthKey } from '../../utils/dates';
 import { Pressable } from 'react-native';
 import { openSheet } from '../../navigation/sheets';
 import { goToTab } from '../../navigation/routes';
@@ -43,7 +44,7 @@ export const BatchesScreen: React.FC = () => {
   const [deletingBatch, setDeletingBatch] = useState<ProductionBatch | null>(null);
 
   const running = batches.filter((b) => b.status === 'in_progress');
-  const monthPrefix = new Date().toISOString().slice(0, 7);
+  const monthPrefix = monthKey();
   const monthDone = batches.filter(
     (b) => b.status === 'confirmed' && b.date.startsWith(monthPrefix),
   );
