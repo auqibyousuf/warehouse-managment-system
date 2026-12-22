@@ -6,7 +6,7 @@ import { useProducts } from '../../hooks/api/useInventory';
 import { BatchBreakdownView } from '../production/components/BatchBreakdownView';
 import { batchStatusView } from '../../utils/batchStatus';
 import React, { useState } from 'react';
-import { useMoney } from '../../hooks/useMoney';
+import { useMoney, useNumber } from '../../hooks/useMoney';
 import {
   useDeleteBatch,
   useProductionBatches,
@@ -19,7 +19,7 @@ import {
   Button,
   Card,
   ConfirmDialog,
-  InsetStats,
+  HeroSummary,
   Modal,
   Row,
   Stack,
@@ -39,6 +39,7 @@ export const BatchDetailModal: React.FC<BatchDetailModalProps> = ({
   batchId,
 }) => {
   const money = useMoney();
+  const num = useNumber();
   const { data: batches = [] } = useProductionBatches();
   const reverse = useReverseProductionBatch();
   const setBannerAlert = useAppStore((s) => s.setBannerAlert);
@@ -186,13 +187,16 @@ export const BatchDetailModal: React.FC<BatchDetailModalProps> = ({
             />
           </Row>
 
-          <InsetStats
+          <HeroSummary
+            label={running ? 'Running' : 'Made'}
+            value={running ? '—' : num(batch.unitsPacked)}
+            unit={running ? undefined : batch.outputUnit}
             stats={[
+              { label: 'Cost each', value: running ? '—' : money(perUnit) },
               {
-                label: 'Output',
-                value: running ? 'Not recorded' : `${batch.unitsPacked} ${batch.outputUnit}`,
+                label: 'Profit',
+                value: breakdown.sales ? money(breakdown.sales.gain) : 'Set a price',
               },
-              { label: 'Cost per unit', value: money(perUnit) },
             ]}
           />
 

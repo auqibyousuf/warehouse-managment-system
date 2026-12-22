@@ -175,3 +175,10 @@ Source: Stitch project "BatchIQ Warehouse Operations Manager" (20 screens, light
 - **Profit calculator** (Home quick action and Manage list): start from a recipe or blank, edit materials, rates and other costs, add this month's running expenses per pack, enter output and selling price, then see profit, profit %, cost per pack, the no-profit-no-loss price and the price to charge for a wanted profit %. It uses the same calculation as the batch screens, so the numbers match.
 - **Redesign:** floating pill tab bar, gradient profit hero with real 7-day bars, quick actions, compact set-up banner, gradient result card on the calculator.
 - **Language:** plain, simple Indian English across labels and messages.
+
+## 20. Same design on every tab (latest)
+
+- **Batches, Recipes, Stock, Invoices** now open with the same gradient hero as Home (`HeroSummary`: one big figure, two small figures, up to two buttons). Batches shows what is running and what was made this month; Recipes shows how many are ready to make with today's stock; Stock shows the value of stock and what is running low; Invoices shows the month's sales, pending and received.
+- **Running batches** show a progress bar of time used against planned time, and finished batches show output and cost each.
+- **Recipe cards** list the materials and the cost of one round and per pack. The recipe and batch sheets open with the same hero.
+- **Number box (`QuantityStepper`)** is smaller and centred, with the unit small at the right edge. This applies to every place it is used.

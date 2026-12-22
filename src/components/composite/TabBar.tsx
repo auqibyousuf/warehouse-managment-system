@@ -57,7 +57,12 @@ export const TabBar: React.FC<TabBarProps> = ({ activeTab, onTabChange, tabs = d
               accessibilityLabel={tab.label}
               accessibilityState={{ selected: isActive }}
             >
-              <View style={styles.iconBox}>
+              <View
+                style={[
+                  styles.iconBox,
+                  isActive && tab.badgeCount ? { marginRight: theme.spacing.sm } : null,
+                ]}
+              >
                 <Icon
                   name={isActive ? (tab.icon.replace('-outline', '') as typeof tab.icon) : tab.icon}
                   size={22}

@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, View, StyleSheet } from 'react-native';
+import { Pressable } from 'react-native';
 import { openSheet } from '../../navigation/sheets';
-import { theme, useColors } from '../../theme';
+import { theme } from '../../theme';
 import { useMoney, useNumber } from '../../hooks/useMoney';
 import { useInventoryItems } from '../../hooks/api/useInventory';
 import {
@@ -15,9 +15,9 @@ import {
   ChipPicker,
   LoadingState,
   EmptyState,
+  HeroSummary,
   ScreenList,
   SearchField,
-  Icon,
 } from '../../components';
 
 type CategoryFilter = 'all' | 'raw_material' | 'packaging' | 'finished_feed' | 'low';
@@ -25,7 +25,6 @@ type CategoryFilter = 'all' | 'raw_material' | 'packaging' | 'finished_feed' | '
 /** Stock & Materials: add or use stock in one tap, see what is low. */
 export const StockScreen: React.FC = () => {
   const num = useNumber();
-  const colors = useColors();
   const money = useMoney();
   const [category, setCategory] = useState<CategoryFilter>('all');
   const [query, setQuery] = useState('');
@@ -68,47 +67,22 @@ export const StockScreen: React.FC = () => {
     <></>
   ) : (
     <Stack gap="md" style={{ marginBottom: theme.spacing.md }}>
-      <Row gap="sm" align="stretch">
-        <Pressable
-          onPress={() => openSheet('record_purchase')}
-          accessibilityRole="button"
-          accessibilityLabel="Add stock: intake and deliveries"
-          style={[styles.tile, { backgroundColor: colors.accent.success }]}
-        >
-          <Row justify="space-between" align="center">
-            <View style={[styles.tileIcon, { backgroundColor: colors.overlay.medium }]}>
-              <Icon name="download-outline" size="md" color={colors.onAccent.success} />
-            </View>
-            <Icon name="add-circle-outline" size="md" color={colors.onAccent.success} />
-          </Row>
-          <Typography variant="h3" style={{ color: colors.onAccent.success, marginTop: 12 }}>
-            + Add Stock
-          </Typography>
-          <Typography variant="label" style={{ color: colors.onAccent.success }}>
-            Stock received
-          </Typography>
-        </Pressable>
-
-        <Pressable
-          onPress={() => openSheet('use_stock')}
-          accessibilityRole="button"
-          accessibilityLabel="Use stock: batching and waste"
-          style={[styles.tile, { backgroundColor: colors.accent.warning }]}
-        >
-          <Row justify="space-between" align="center">
-            <View style={[styles.tileIcon, { backgroundColor: colors.overlay.medium }]}>
-              <Icon name="share-outline" size="md" color={colors.onAccent.warning} />
-            </View>
-            <Icon name="remove-circle-outline" size="md" color={colors.onAccent.warning} />
-          </Row>
-          <Typography variant="h3" style={{ color: colors.onAccent.warning, marginTop: 12 }}>
-            − Use Stock
-          </Typography>
-          <Typography variant="label" style={{ color: colors.onAccent.warning }}>
-            Batching / waste
-          </Typography>
-        </Pressable>
-      </Row>
+      <HeroSummary
+        label="Stock you have"
+        value={money(stockValue)}
+        stats={[
+          { label: 'Items', value: String(counts.all) },
+          { label: 'Running low', value: String(counts.low) },
+        ]}
+        actions={[
+          {
+            label: 'Add stock',
+            icon: 'download-outline',
+            onPress: () => openSheet('record_purchase'),
+          },
+          { label: 'Use stock', icon: 'share-outline', onPress: () => openSheet('use_stock') },
+        ]}
+      />
 
       <SearchField value={query} onChangeText={setQuery} placeholder="Search materials or items" />
 
@@ -123,12 +97,6 @@ export const StockScreen: React.FC = () => {
         selected={category}
         onSelect={(value) => setCategory(value as CategoryFilter)}
       />
-
-      {category !== 'finished_feed' && (
-        <Typography variant="caption" color="muted">
-          Raw material and packaging on hand: {money(stockValue)} at cost
-        </Typography>
-      )}
     </Stack>
   );
 
@@ -274,22 +242,5 @@ export const StockScreen: React.FC = () => {
     </>
   );
 };
-
-const styles = StyleSheet.create({
-  tile: {
-    flex: 1,
-    padding: theme.spacing.base,
-    borderRadius: theme.radii.md,
-    minHeight: 124,
-    justifyContent: 'space-between',
-  },
-  tileIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: theme.radii.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
 
 export default StockScreen;
