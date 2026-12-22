@@ -10,3 +10,10 @@ jest.mock('expo-sqlite/kv-store', () => {
     },
   };
 });
+
+// Service tests run against a sample business; the app itself starts empty.
+import { setSeedForTests, resetDB } from './src/services/api/mockDatabase';
+import { sampleDatabase } from './src/services/api/__fixtures__/sampleDatabase';
+
+setSeedForTests(sampleDatabase);
+resetDB();

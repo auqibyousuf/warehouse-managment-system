@@ -32,7 +32,11 @@ export const ProductionScreen: React.FC<{ only?: ProductionTab }> = ({ only }) =
   const { data: batches = [], isLoading: loadingBatches } = useProductionBatches();
   const { data: ingredients = [] } = useIngredients();
 
-  const header = (
+  const noRecipesYet = only === 'setups' && !loadingSetups && setups.length === 0;
+
+  const header = noRecipesYet ? (
+    <></>
+  ) : (
     <Stack gap="md" style={{ marginBottom: theme.spacing.md }}>
       <Row gap="sm" wrap>
         <Button
@@ -73,8 +77,9 @@ export const ProductionScreen: React.FC<{ only?: ProductionTab }> = ({ only }) =
             <LoadingState message="Loading recipes..." />
           ) : setups.length === 0 ? (
             <EmptyState
+              icon="book-outline"
               title="No recipes yet"
-              description="Create a recipe to prefill ingredients and quantities for daily batches."
+              description="A recipe lists the materials and quantities for one batch, so you can start a run in a few taps."
               actionLabel="+ New Recipe"
               onAction={() => openSheet('create_setup')}
             />

@@ -62,7 +62,11 @@ export const StockScreen: React.FC = () => {
       .sort((a, b) => Number(b.isLowStock) - Number(a.isLowStock));
   }, [stockItems, category, query]);
 
-  const header = (
+  const noStockYet = !isLoading && stockItems.length === 0;
+
+  const header = noStockYet ? (
+    <></>
+  ) : (
     <Stack gap="md" style={{ marginBottom: theme.spacing.md }}>
       <Row gap="sm" align="stretch">
         <Pressable
@@ -137,10 +141,19 @@ export const StockScreen: React.FC = () => {
         placeholder={
           isLoading ? (
             <LoadingState message="Loading stock..." />
+          ) : noStockYet ? (
+            <EmptyState
+              icon="archive-outline"
+              title="No stock yet"
+              description="Add the raw materials and packaging you buy. BatchIQ tracks what you have and what you use."
+              actionLabel="Add stock"
+              onAction={() => openSheet('record_purchase')}
+            />
           ) : visible.length === 0 ? (
             <EmptyState
+              icon="search-outline"
               title="Nothing found"
-              description="No items match this search. Add a new item with + Add Stock."
+              description="No items match this search or filter."
             />
           ) : null
         }

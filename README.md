@@ -4,7 +4,7 @@ An industrial-grade, multi-platform Warehouse and Manufacturing Operations Manag
 
 Designed for any small manufacturer that blends, mixes or assembles products from raw materials (food, feed, chemicals, cosmetics, packaged goods) and for warehouse operations to track production batches, raw material/packaging stock levels, purchases, sales invoices, and supplier/customer financial ledgers in real-time.
 
-> **Status:** personal-use build, no login yet. Data is stored on this device (SQLite on phones, localStorage on web; a snapshot of the in-memory database in `src/services/api/mockDatabase.ts`) and starts from sample data. Save and restore a JSON backup, or clear everything, from Settings. There is no server or sync yet. Native modules (`panelui-native`, `uniwind`, `react-native-worklets`) require a development build, not Expo Go.
+> **Status:** personal-use build, no login yet. Data is stored on this device (SQLite on phones, localStorage on web; a snapshot of the in-memory database in `src/services/api/mockDatabase.ts`) and starts empty: no sample data is shipped. Save and restore a JSON backup, or erase everything, from Settings. There is no server or sync yet. Native modules (`panelui-native`, `uniwind`, `react-native-worklets`) require a development build, not Expo Go.
 >
 > Checks: `npm run lint`, `npm run typecheck` and `npm test`. Product/architecture audit: `AUDIT.md`. Design rules: `docs/design-system.md`.
 

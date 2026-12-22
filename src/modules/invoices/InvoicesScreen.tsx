@@ -134,7 +134,11 @@ export const InvoicesScreen: React.FC = () => {
     );
   };
 
-  const header = (
+  const noInvoicesYet = !isLoading && invoices.length === 0;
+
+  const header = noInvoicesYet ? (
+    <></>
+  ) : (
     <Stack gap="md" style={{ marginBottom: theme.spacing.md }}>
       <Card variant="elevated" padding="none">
         <Row
@@ -256,12 +260,19 @@ export const InvoicesScreen: React.FC = () => {
       placeholder={
         isLoading ? (
           <LoadingState message="Loading invoices..." />
+        ) : noInvoicesYet ? (
+          <EmptyState
+            icon="receipt-outline"
+            title="No invoices yet"
+            description="Invoices appear here when you sell what you make. Add a customer and a finished product first."
+            actionLabel="Create invoice"
+            onAction={() => openSheet('create_sale')}
+          />
         ) : visible.length === 0 ? (
           <EmptyState
+            icon="search-outline"
             title="No invoices here"
-            description="Create an invoice when you dispatch goods to a customer."
-            actionLabel="New Invoice"
-            onAction={() => openSheet('create_sale')}
+            description="Nothing matches this filter."
           />
         ) : null
       }

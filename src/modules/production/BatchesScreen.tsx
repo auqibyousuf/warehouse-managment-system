@@ -98,6 +98,7 @@ export const BatchesScreen: React.FC = () => {
           </Row>
           {running.length === 0 ? (
             <EmptyState
+              icon="flask-outline"
               title="Nothing running"
               description="Start a batch and it will appear here until you complete it."
             />

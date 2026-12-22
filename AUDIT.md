@@ -161,3 +161,9 @@ Source: Stitch project "BatchIQ Warehouse Operations Manager" (20 screens, light
 - Internal names that predate the generic app are kept so saved data and backups still load: `finished_feed`, `bagWeightKg`, `bagsPacked`, `factoryName`. A versioned data migration should rename them before launch.
 - Invoices, Stock and Home still build their own tappable cards; moving them onto `ActionCard` is the next consolidation.
 - The default currency symbol is `₹` until the profile is edited; a first-run currency picker would remove that assumption.
+
+## 18. Fresh start, no sample data (latest)
+
+- **No sample data anywhere in the app.** The sample business moved to `src/services/api/__fixtures__/sampleDatabase.ts` and is used only by tests. A new install is empty, with neutral settings (no business name, `$`, unit `units`, no alert levels) that the business edits.
+- **First run:** Home shows a welcome card with a progress bar and four steps (name the business, add materials, create a recipe, start a batch). Zero tiles, period chips and money cards stay hidden until there is data. Stock, Recipes, Invoices and Batches each have their own empty state with one clear action; the controls that do nothing yet (hero tiles, filters, summary) are hidden.
+- **Settings:** "Load sample data" is gone; "Start fresh" became "Erase all data".
