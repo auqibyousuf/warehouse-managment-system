@@ -39,7 +39,8 @@
           "image": "./assets/splash-icon.png",
           "backgroundColor": "#173F30"
         }
-      ]
+      ],
+      "expo-status-bar"
     ],
     "scheme": "batchiq"
   }
