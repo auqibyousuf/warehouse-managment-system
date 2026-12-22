@@ -1,4 +1,5 @@
 import { openSheet } from '../../../navigation/sheets';
+import { useNumber } from '../../../hooks/useMoney';
 import React, { useState } from 'react';
 import {
   useCompleteBatchRun,
@@ -31,6 +32,7 @@ export interface CompleteBatchPageProps {
 
 /** Complete Batch: now the output is known, record it. Finished stock and final cost are booked here. */
 export const CompleteBatchPage: React.FC<CompleteBatchPageProps> = ({ onClose, batchId }) => {
+  const num = useNumber();
   const { data: batches = [] } = useProductionBatches();
   const { data: setups = [] } = useProductionSetups();
   const { data: ingredients = [] } = useIngredients();
@@ -135,7 +137,7 @@ export const CompleteBatchPage: React.FC<CompleteBatchPageProps> = ({ onClose, b
         chip="Running"
       />
 
-      <FlowSection label="Loaded into the mixer">
+      <FlowSection label="Materials used">
         <Stack gap="xs">
           {batch.itemsConsumed.map((i) => (
             <Row key={i.ingredientId} justify="space-between">
@@ -174,7 +176,7 @@ export const CompleteBatchPage: React.FC<CompleteBatchPageProps> = ({ onClose, b
         </Row>
         {made > 0 && packSize > 0 && (
           <Typography variant="bodySmall" color="secondary">
-            {finished.toLocaleString('en-IN')} {baseUnit} in total
+            {num(finished)} {baseUnit} in total
           </Typography>
         )}
       </FlowSection>
@@ -191,7 +193,7 @@ export const CompleteBatchPage: React.FC<CompleteBatchPageProps> = ({ onClose, b
           suffix="h"
           hint={
             elapsedMinutes
-              ? `Time since you started: ${formatDuration(elapsedMinutes)}. Edit it if the mixer ran for less.`
+              ? `Time since you started: ${formatDuration(elapsedMinutes)}. Edit it if the run was shorter.`
               : undefined
           }
         />

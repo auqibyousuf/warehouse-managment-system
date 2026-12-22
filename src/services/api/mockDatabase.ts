@@ -1,5 +1,5 @@
 /**
- * Cattle Feed Factory Management - Mock Database
+ * BatchIQ - Mock Database
  * Relational memory store initialized with verified seed data and atomic transaction simulations.
  */
 
@@ -53,6 +53,7 @@ export const initialDatabase: DatabaseState = {
     defaultBaseUnit: 'kg',
     lowStockThresholdKg: 400,
     lowUnitsThreshold: 50,
+    taxIdLabel: 'Tax ID',
     defaultBagWeightKg: 20,
     lowBagsThreshold: 50,
   },
@@ -60,7 +61,7 @@ export const initialDatabase: DatabaseState = {
   products: [
     {
       id: 'prod-1',
-      name: 'NutraMax High-Yield Feed 20kg',
+      name: 'Ready Mix 20kg',
       outputUnit: 'bags',
       unitSize: 20,
       baseUnit: 'kg',
@@ -69,7 +70,7 @@ export const initialDatabase: DatabaseState = {
       bagWeightKg: 20,
       sellingPricePerBag: 520,
       currentStockBags: 80,
-      description: 'Balanced dairy cattle feed enriched with bypass fats and digestive minerals.',
+      description: 'Pre-blended dry mix, packed in 20 kg bags.',
       isActive: true,
     },
   ],
@@ -77,7 +78,7 @@ export const initialDatabase: DatabaseState = {
   ingredients: [
     {
       id: 'ing-1',
-      name: 'Rice Bran (Deoiled/Chokar)',
+      name: 'Wheat Flour',
       category: 'raw_material',
       unit: 'kg',
       unitCost: 14,
@@ -87,7 +88,7 @@ export const initialDatabase: DatabaseState = {
     },
     {
       id: 'ing-2',
-      name: 'Raab / Cane Molasses',
+      name: 'Sugar Syrup',
       category: 'raw_material',
       unit: 'kg',
       unitCost: 32,
@@ -97,7 +98,7 @@ export const initialDatabase: DatabaseState = {
     },
     {
       id: 'ing-3',
-      name: 'Mineral Salt & Premix',
+      name: 'Salt & Seasoning Mix',
       category: 'raw_material',
       unit: 'kg',
       unitCost: 8,
@@ -107,7 +108,7 @@ export const initialDatabase: DatabaseState = {
     },
     {
       id: 'ing-4',
-      name: 'Empty HDPE Bags (20kg)',
+      name: 'Empty Packing Bags (20 kg)',
       category: 'packaging',
       unit: 'pcs',
       unitCost: 18,
@@ -120,9 +121,9 @@ export const initialDatabase: DatabaseState = {
   setups: [
     {
       id: 'setup-1',
-      name: 'NutraMax 20-Bag Batch Setup',
+      name: 'Ready Mix, 20-Bag Batch',
       productId: 'prod-1',
-      productName: 'NutraMax High-Yield Feed 20kg',
+      productName: 'Ready Mix 20kg',
       outputUnit: 'bags',
       unitSize: 20,
       baseUnit: 'kg',
@@ -136,19 +137,19 @@ export const initialDatabase: DatabaseState = {
       recipeItems: [
         {
           ingredientId: 'ing-1',
-          ingredientName: 'Rice Bran (Deoiled/Chokar)',
+          ingredientName: 'Wheat Flour',
           targetQuantity: 300,
           unit: 'kg',
         },
         {
           ingredientId: 'ing-2',
-          ingredientName: 'Raab / Cane Molasses',
+          ingredientName: 'Sugar Syrup',
           targetQuantity: 80,
           unit: 'kg',
         },
         {
           ingredientId: 'ing-3',
-          ingredientName: 'Mineral Salt & Premix',
+          ingredientName: 'Salt & Seasoning Mix',
           targetQuantity: 20,
           unit: 'kg',
         },
@@ -163,7 +164,7 @@ export const initialDatabase: DatabaseState = {
       id: 'mov-1',
       date: '2026-10-16',
       itemId: 'ing-1',
-      itemName: 'Rice Bran (Deoiled/Chokar)',
+      itemName: 'Wheat Flour',
       itemType: 'raw_material',
       movementType: 'purchase',
       quantity: 2500,
@@ -171,13 +172,13 @@ export const initialDatabase: DatabaseState = {
       direction: 'in',
       referenceType: 'purchase',
       referenceId: 'pur-001',
-      notes: 'Received bulk delivery from Annapurna Raw Materials Co.',
+      notes: 'Received bulk delivery from Summit Raw Materials Co.',
     },
     {
       id: 'mov-2',
       date: '2026-10-18',
       itemId: 'prod-1',
-      itemName: 'NutraMax High-Yield Feed 20kg',
+      itemName: 'Ready Mix 20kg',
       itemType: 'finished_feed',
       movementType: 'sale_dispatch',
       quantity: 20,
@@ -185,15 +186,15 @@ export const initialDatabase: DatabaseState = {
       direction: 'out',
       referenceType: 'sale',
       referenceId: 'inv-101',
-      notes: 'Dispatched to Shree Balaji Agro Traders',
+      notes: 'Dispatched to Northwind Traders',
     },
   ],
 
   suppliers: [
     {
       id: 'sup-1',
-      name: 'Annapurna Raw Materials Co.',
-      phone: '+91 98200 11223',
+      name: 'Summit Raw Materials Co.',
+      phone: '+1 555 0100',
       balanceDue: 15000,
     },
   ],
@@ -204,11 +205,11 @@ export const initialDatabase: DatabaseState = {
       purchaseNumber: 'PUR-2026-001',
       date: '2026-10-16',
       supplierId: 'sup-1',
-      supplierName: 'Annapurna Raw Materials Co.',
-      supplierPhone: '+91 98200 11223',
+      supplierName: 'Summit Raw Materials Co.',
+      supplierPhone: '+1 555 0100',
       billNumber: 'BILL-8821',
       itemId: 'ing-1',
-      itemName: 'Rice Bran (Deoiled/Chokar)',
+      itemName: 'Wheat Flour',
       quantity: 2500,
       unit: 'kg',
       unitPrice: 14,
@@ -223,11 +224,11 @@ export const initialDatabase: DatabaseState = {
   customers: [
     {
       id: 'cust-1',
-      name: 'Shree Balaji Agro Traders',
-      phone: '+91 98450 12345',
-      email: 'balajiagro@example.com',
-      address: 'Shop #14, APMC Market Yard, Pune - 411037',
-      gstin: '27AAACB2345D1Z8',
+      name: 'Northwind Traders',
+      phone: '+1 555 0101',
+      email: 'accounts@northwind.example.com',
+      address: '14 Market Street, Springfield',
+      gstin: 'TAX-0001234',
       creditLimit: 50000,
       totalPurchases: 10400,
       totalPaid: 5400,
@@ -236,16 +237,16 @@ export const initialDatabase: DatabaseState = {
     },
     {
       id: 'cust-2',
-      name: 'Kisan Seva Dairy Farm',
-      phone: '+91 94250 67890',
-      email: 'kisansevamilk@example.com',
-      address: 'Gat No. 108, Manchar Road, Khed, Pune - 410505',
-      gstin: '27BZPPA9876C1ZF',
+      name: 'Greenfield Retail Co.',
+      phone: '+1 555 0102',
+      email: 'orders@greenfield.example.com',
+      address: '108 Station Road, Springfield',
+      gstin: 'TAX-0005678',
       creditLimit: 25000,
       totalPurchases: 0,
       totalPaid: 0,
       outstandingBalance: 0,
-      notes: 'Direct farm buyer. Prompt bank payments.',
+      notes: 'Direct retail buyer. Prompt bank payments.',
     },
   ],
 
@@ -255,12 +256,12 @@ export const initialDatabase: DatabaseState = {
       invoiceNumber: 'INV-2026-001',
       date: '2026-10-18',
       customerId: 'cust-1',
-      customerName: 'Shree Balaji Agro Traders',
-      customerPhone: '+91 98450 12345',
-      customerAddress: 'Shop #14, APMC Market Yard, Pune - 411037',
-      customerGstin: '27AAACB2345D1Z8',
+      customerName: 'Northwind Traders',
+      customerPhone: '+1 555 0101',
+      customerAddress: '14 Market Street, Springfield',
+      customerGstin: 'TAX-0001234',
       productId: 'prod-1',
-      productName: 'NutraMax High-Yield Feed 20kg',
+      productName: 'Ready Mix 20kg',
       quantity: 20,
       outputUnit: 'bags',
       bagQuantity: 20,
@@ -272,7 +273,7 @@ export const initialDatabase: DatabaseState = {
       balanceDue: 5000,
       paymentStatus: 'partial',
       isCredit: true,
-      notes: 'Dispatched via Tempo MH-12-AB-3456. Balance due in 15 days.',
+      notes: 'Dispatched via delivery van. Balance due in 15 days.',
     },
   ],
 
@@ -282,7 +283,7 @@ export const initialDatabase: DatabaseState = {
       paymentNumber: 'REC-2026-001',
       date: '2026-10-18',
       customerId: 'cust-1',
-      customerName: 'Shree Balaji Agro Traders',
+      customerName: 'Northwind Traders',
       invoiceId: 'inv-101',
       amount: 5400,
       paymentMethod: 'upi',

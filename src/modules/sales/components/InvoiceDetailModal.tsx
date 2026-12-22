@@ -1,4 +1,5 @@
 import { useMoney } from '../../../hooks/useMoney';
+import { useTaxIdLabel } from '../../../hooks/useTaxIdLabel';
 import { openSheet } from '../../../navigation/sheets';
 import { theme, useColors } from '../../../theme';
 import React, { useState } from 'react';
@@ -30,6 +31,7 @@ export const InvoiceDetailModal: React.FC<InvoiceDetailModalProps> = ({
   onClose,
   invoiceId,
 }) => {
+  const taxId = useTaxIdLabel();
   const money = useMoney();
   const colors = useColors();
   const [downloading, setDownloading] = useState(false);
@@ -177,7 +179,7 @@ export const InvoiceDetailModal: React.FC<InvoiceDetailModalProps> = ({
                 color="secondary"
                 style={{ marginTop: theme.spacing.xxs }}
               >
-                GSTIN: {invoice.customerGstin}
+                {taxId}: {invoice.customerGstin}
               </Typography>
             )}
           </Card>
@@ -240,7 +242,7 @@ export const InvoiceDetailModal: React.FC<InvoiceDetailModalProps> = ({
                   {invoice.productName}
                 </Typography>
                 <Typography variant="caption" color="muted">
-                  Unit: {invoice.outputUnit || 'bags'}
+                  Unit: {invoice.outputUnit || 'units'}
                 </Typography>
               </Box>
               <Typography

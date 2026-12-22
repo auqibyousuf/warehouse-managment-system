@@ -1,17 +1,17 @@
 # BatchIQ Design System
 
-Single source of truth for how BatchIQ looks. It mirrors the Stitch project
-**"BatchIQ Warehouse Operations Manager"** (project `2815155283243332533`). When Stitch and this file
-disagree, update this file and `src/theme/tokens/` together.
+Single source of truth for how BatchIQ looks. The layout and component anatomy follow the Stitch
+project **"BatchIQ Warehouse Operations Manager"**; the palette and shapes were refreshed to a modern
+indigo look. When the design and this file disagree, update this file and `src/theme/tokens/` together.
 
 ## Principles
 
-1. **Industrial clarity.** Flat surfaces, 1px borders, soft shadows only on cards. Data is the hero.
+1. **Clear and calm.** Soft surfaces, generous radii, light shadows on cards only. Data is the hero.
 2. **Mono for data, grotesk for words.** Labels, figures and codes are JetBrains Mono; headlines and
    reading text are Hanken Grotesk.
 3. **One primary action per screen.** Everything else is secondary or ghost.
 4. **Automatic light and dark.** The app follows the device appearance. Nothing is hard-wired to a mode.
-5. **No baked-in business data.** Names, units and currency come from the editable profile.
+5. **No baked-in business data.** Names, units, currency and the tax-number name come from the editable profile. Nothing assumes one industry, country or unit.
 
 ## Appearance (light and dark)
 
@@ -20,22 +20,24 @@ hard-code a hex in a component. Both palettes live in `src/theme/tokens/colors.t
 
 | Role | Light | Dark |
 | --- | --- | --- |
-| Brand primary (fills, active) | `#004ac6` | `#f59e0b` |
-| Brand accent text | `#003ea8` | `#ffc174` |
-| Text on brand | `#ffffff` | `#472a00` |
-| Canvas | `#faf8ff` | `#0f141b` |
-| Surface (cards) | `#ffffff` | `#171c23` |
-| Surface secondary (insets, segmented bg) | `#f2f3ff` | `#1b2027` |
-| Surface tertiary (tracks) | `#eaedff` | `#252a32` |
-| Text primary | `#131b2e` | `#dee2ec` |
-| Text secondary | `#434655` | `#d8c3ad` |
-| Text muted | `#5f6373` | `#b3a08a` |
-| Border default | `#c3c6d7` | `#3a3f47` |
-| Border subtle | `#e2e7ff` | `#252a32` |
-| Success | `#006243` | `#4edea3` |
-| Warning | `#904d00` | `#ffc174` |
-| Error | `#ba1a1a` | `#ffb4ab` |
-| Info | `#004ac6` | `#54ddfc` |
+| Brand primary (fills, active) | `#4f46e5` indigo | `#818cf8` |
+| Brand accent text | `#4338ca` | `#a5b4fc` |
+| Text on brand | `#ffffff` | `#1e1b4b` |
+| Canvas | `#f6f7fb` | `#0b0e17` |
+| Surface (cards) | `#ffffff` | `#131826` |
+| Surface secondary (insets, segmented bg) | `#f1f3f9` | `#1a2033` |
+| Surface tertiary (tracks) | `#e8ebf5` | `#232a40` |
+| Text primary | `#0f172a` | `#e6e9f5` |
+| Text secondary | `#475569` | `#aab2cf` |
+| Text muted | `#64748b` | `#8790b0` |
+| Border default | `#d5d9e6` | `#2d3550` |
+| Border subtle | `#e7e9f3` | `#1f2638` |
+| Success (emerald) | `#047857` | `#34d399` |
+| Warning (amber) | `#b45309` | `#fbbf24` |
+| Error (rose) | `#be123c` | `#fb7185` |
+| Info (indigo) | `#4338ca` | `#a5b4fc` |
+
+Both themes share one brand hue, so the app looks the same in light and dark.
 
 Semantic groups: `colors.brand`, `colors.background`, `colors.text`, `colors.border`,
 `colors.status.{success,warning,error,info,neutral}` (each with `text/bg/border/icon`),
@@ -70,11 +72,11 @@ Use `<Typography variant="…">`. Money and quantities use `tabular` so digits a
 
 | Token | Value |
 | --- | --- |
-| Radii | `xs 2`, `sm 4`, `md 8`, `lg 8`, `xl 12`, `xxl 16`, `full 9999` |
-| Cards, buttons, inputs, chips | `md` (8). Badges `sm` (4). Avatars and dots `full`. |
+| Radii | `xs 4`, `sm 8`, `md 12`, `lg 12`, `xl 16`, `xxl 24`, `full 9999` |
+| Cards `xl` (16). Buttons, inputs, selected cards `md` (12). Sheets `xxl` (24). Badges `xs` (4). Pills, avatars and dots `full`. |
 | Spacing scale | 1, 2, 4, 6, 8, 10, 12, 16, 20, 24, 32, 40, 48, 64 (`theme.spacing.*`) |
 | Touch targets | min 44. Buttons: sm 36, md 44, lg 52. Tab bar 64. |
-| Elevation | `shadows.card` is 1px offset, 5% opacity. Depth comes from borders and fills. |
+| Elevation | `shadows.card` is a 2px offset, 5% opacity, 8px blur. Depth also comes from fills. |
 
 Inline `padding`, `margin`, `gap` and `fontSize` must use these tokens.
 
@@ -149,3 +151,11 @@ The main actions are full pages, not modals: **Add Stock**, **Use Stock**, **Sta
 - One primary button at the bottom, with Cancel below. Amber (`warning`) tone is used only for stock going out.
 - Defaults come from data (first active recipe or product); customers and materials are chosen explicitly. Nothing is hard-coded.
 - Create Invoice supports payment terms (Immediate, Net 7/15/30), which sets `dueDate` on credit invoices.
+
+## Shared components for list cards and errors
+
+- `ActionCard`: a list card whose body opens details and whose buttons act (Edit, Run again). Use it instead of a pressable card containing buttons, which creates nested buttons on web.
+- `ErrorState`: themed full-screen error with a retry. The root error boundary uses it.
+- `src/constants/units.ts`: the only place unit presets live. They are suggestions; every unit field accepts custom text.
+- `useNumber()` and `useMoney()`: all number and currency formatting follows the business currency. Never call `toLocaleString` with a fixed locale in a component.
+- `useTaxIdLabel()`: what the business calls its tax number (GST, VAT, EIN). Never hard-code a tax name in a label.

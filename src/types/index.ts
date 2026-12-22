@@ -60,7 +60,9 @@ export interface FactorySettings {
   defaultBaseUnit: string; // e.g. 'kg', 'L'
   lowStockThresholdKg: number;
   lowUnitsThreshold: number;
-  // Aliases for cattle feed backward compatibility
+  /** What the business calls its tax number, e.g. GST, VAT, EIN. */
+  taxIdLabel?: string;
+  // Legacy aliases kept so saved data and backups from earlier versions keep loading
   defaultBagWeightKg?: number;
   lowBagsThreshold?: number;
 }

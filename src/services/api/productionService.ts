@@ -338,7 +338,8 @@ export const productionService = {
           })
         : existing.recipeItems;
 
-      const outputUnit = input.outputUnit || existing.outputUnit || 'bags';
+      const outputUnit =
+        input.outputUnit || existing.outputUnit || db.settings.defaultUnitName || 'units';
       const unitSize =
         input.unitSize || input.bagWeightKg || existing.unitSize || existing.bagWeightKg || 1;
       const baseUnit = input.baseUnit || existing.baseUnit || 'kg';
@@ -416,9 +417,14 @@ export const productionService = {
       if (!setup) throw new Error('Selected production setup does not exist');
 
       const product = db.products.find((p) => p.id === setup.productId);
-      if (!product) throw new Error('Associated finished feed product not found');
+      if (!product) throw new Error('Associated product not found');
 
-      const outputUnit = input.outputUnit || setup.outputUnit || product.outputUnit || 'bags';
+      const outputUnit =
+        input.outputUnit ||
+        setup.outputUnit ||
+        product.outputUnit ||
+        db.settings.defaultUnitName ||
+        'units';
       const unitsPacked =
         input.unitsPacked !== undefined ? input.unitsPacked : input.bagsPacked || 50;
       const packagingUsedUnits =
@@ -919,7 +925,9 @@ export const productionService = {
           batch.ingredientCost = batch.itemsConsumed.reduce((sum, i) => sum + i.lineCost, 0);
           batch.directBatchCost = batch.ingredientCost + batch.packagingCost;
           if (batch.status === 'confirmed' && batch.unitsPacked > 0) {
-            batch.directCostPerUnit = Number((batch.directBatchCost / batch.unitsPacked).toFixed(2));
+            batch.directCostPerUnit = Number(
+              (batch.directBatchCost / batch.unitsPacked).toFixed(2),
+            );
             if (batch.actualFinishedQuantity > 0) {
               batch.directCostPerBaseUnit = Number(
                 (batch.directBatchCost / batch.actualFinishedQuantity).toFixed(2),

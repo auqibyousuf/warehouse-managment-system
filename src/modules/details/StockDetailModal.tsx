@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { openSheet } from '../../navigation/sheets';
-import { useMoney } from '../../hooks/useMoney';
+import { useMoney, useNumber } from '../../hooks/useMoney';
 import { useInventoryItems, useInventoryMovements } from '../../hooks/api/useInventory';
 import {
   Badge,
@@ -30,6 +30,7 @@ const KIND: Record<string, string> = {
 
 /** Full picture of one stock item: level, value, recent movements, and every action. */
 export const StockDetailModal: React.FC<StockDetailModalProps> = ({ visible, onClose, itemId }) => {
+  const num = useNumber();
   const money = useMoney();
   const colors = useColors();
   const { data: items = [] } = useInventoryItems();
@@ -80,7 +81,7 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({ visible, onC
             stats={[
               {
                 label: 'Available',
-                value: `${item.currentStock.toLocaleString('en-IN')} ${item.unit}`,
+                value: `${num(item.currentStock)} ${item.unit}`,
                 valueColor: item.isLowStock ? 'warning' : 'primary',
               },
               {
@@ -99,7 +100,7 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({ visible, onC
             />
             <Row justify="space-between" style={{ marginTop: 6 }}>
               <Typography variant="caption" color="muted">
-                Safety minimum {item.minThreshold.toLocaleString('en-IN')} {item.unit}
+                Safety minimum {num(item.minThreshold)} {item.unit}
               </Typography>
               <Typography variant="caption" color="muted">
                 {isFinished ? 'Retail' : 'Cost'} {money(item.unitCostOrPrice)} / {item.unit}

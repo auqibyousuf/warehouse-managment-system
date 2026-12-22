@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTaxIdLabel } from '../../../hooks/useTaxIdLabel';
 import { useCreateSupplier } from '../../../hooks/api/useInventory';
 import { useAppStore } from '../../../stores/useAppStore';
 import { Modal, Stack, Typography, TextInput } from '../../../components';
@@ -14,6 +15,7 @@ export const CreateSupplierModal: React.FC<CreateSupplierModalProps> = ({
   onClose,
   onCreated,
 }) => {
+  const taxId = useTaxIdLabel();
   const createSupplierMutation = useCreateSupplier();
   const setBannerAlert = useAppStore((s) => s.setBannerAlert);
 
@@ -94,7 +96,7 @@ export const CreateSupplierModal: React.FC<CreateSupplierModalProps> = ({
 
         <TextInput
           label="Supplier / Vendor Name"
-          placeholder="e.g. Kisan Agro Commodities Ltd, National Bags Corp"
+          placeholder="e.g. Summit Supplies Ltd"
           value={name}
           onChangeText={(val) => {
             setName(val);
@@ -112,7 +114,7 @@ export const CreateSupplierModal: React.FC<CreateSupplierModalProps> = ({
         />
 
         <TextInput
-          label="GST / Tax Identification Number (Optional)"
+          label={`${taxId} (Optional)`}
           placeholder="e.g. 29AAAAA0000A1Z5"
           value={gstNumber}
           onChangeText={setGstNumber}
@@ -120,7 +122,7 @@ export const CreateSupplierModal: React.FC<CreateSupplierModalProps> = ({
         />
 
         <TextInput
-          label="Warehouse / Factory Address (Optional)"
+          label="Address (Optional)"
           placeholder="City, State, Pin Code"
           value={address}
           onChangeText={setAddress}

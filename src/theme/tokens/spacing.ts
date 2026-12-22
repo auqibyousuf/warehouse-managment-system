@@ -1,5 +1,5 @@
 /**
- * Cattle Feed Factory Management - Spacing & Layout Tokens
+ * BatchIQ - Spacing & Layout Tokens
  * Categorized tokens ensuring strict spatial rhythm and consistent touch targets.
  */
 

@@ -100,7 +100,7 @@ export const dashboardService = {
       // Estimated Operating Profit = Sales Revenue - Cost of Goods Sold - Operating Expenses
       const estimatedOperatingProfit = salesRevenue - costOfGoodsSold - operatingExpenses;
 
-      const defaultUnit = db.settings.defaultUnitName || 'bags';
+      const defaultUnit = db.settings.defaultUnitName || 'units';
       const baseUnit = db.settings.defaultBaseUnit || 'kg';
 
       return {

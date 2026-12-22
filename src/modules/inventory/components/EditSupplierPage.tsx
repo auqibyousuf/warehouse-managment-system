@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTaxIdLabel } from '../../../hooks/useTaxIdLabel';
 import { useSuppliers, useUpdateSupplier } from '../../../hooks/api/useInventory';
 import { useAppStore } from '../../../stores/useAppStore';
 import {
@@ -17,6 +18,7 @@ export interface EditSupplierPageProps {
 }
 
 export const EditSupplierPage: React.FC<EditSupplierPageProps> = ({ onClose, supplierId }) => {
+  const taxId = useTaxIdLabel();
   const { data: suppliers = [] } = useSuppliers();
   const updateMutation = useUpdateSupplier();
   const setBannerAlert = useAppStore((s) => s.setBannerAlert);
@@ -82,7 +84,7 @@ export const EditSupplierPage: React.FC<EditSupplierPageProps> = ({ onClose, sup
       <FlowSection label="Details" hint="Optional">
         <TextInput label="Address" value={address} onChangeText={setAddress} multiline />
         <TextInput
-          label="GST number"
+          label={taxId}
           value={gstNumber}
           onChangeText={setGstNumber}
           autoCapitalize="characters"

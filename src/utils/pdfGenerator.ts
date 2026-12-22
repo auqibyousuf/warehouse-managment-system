@@ -1,4 +1,4 @@
-import { DEFAULT_CURRENCY_SYMBOL, formatMoney } from './money';
+import { DEFAULT_CURRENCY_SYMBOL, formatMoney, formatNumber } from './money';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { SaleInvoice, FactorySettings, Purchase, DashboardMetrics } from '../types';
@@ -27,6 +27,7 @@ export const generateInvoicePDF = async (
   const phone = escapeHtml(settings?.phone?.trim() || '');
   const email = escapeHtml(settings?.email?.trim() || '');
   const gstin = escapeHtml(settings?.gstin?.trim() || '');
+  const taxIdLabel = escapeHtml(settings?.taxIdLabel?.trim() || 'Tax ID');
   const bankName = escapeHtml(settings?.bankName?.trim() || '');
   const accountNumber = escapeHtml(settings?.accountNumber?.trim() || '');
   const ifscCode = escapeHtml(settings?.ifscCode?.trim() || '');
@@ -148,7 +149,7 @@ export const generateInvoicePDF = async (
               ${tagline ? `<div class="company-tagline">${tagline}</div>` : ''}
               ${address ? `<div class="company-meta">${address}</div>` : ''}
               ${contactLine ? `<div class="company-meta">${contactLine}</div>` : ''}
-              ${gstin ? `<div class="company-meta"><b>GSTIN:</b> ${gstin}</div>` : ''}
+              ${gstin ? `<div class="company-meta"><b>${taxIdLabel}:</b> ${gstin}</div>` : ''}
             </td>
             <td class="invoice-badge-box">
               <div class="invoice-title">TAX INVOICE</div>
@@ -166,7 +167,7 @@ export const generateInvoicePDF = async (
               <div class="customer-name">${invoice.customerName}</div>
               <div class="customer-details">${invoice.customerAddress || 'Customer Address on Record'}</div>
               <div class="customer-details">Phone: ${invoice.customerPhone || 'N/A'}</div>
-              ${invoice.customerGstin ? `<div class="customer-details"><b>GSTIN:</b> ${invoice.customerGstin}</div>` : ''}
+              ${invoice.customerGstin ? `<div class="customer-details"><b>${taxIdLabel}:</b> ${invoice.customerGstin}</div>` : ''}
             </td>
             <td class="dates-box">
               <div class="section-label">Invoice Details:</div>
@@ -194,10 +195,9 @@ export const generateInvoicePDF = async (
               <td class="text-center">1</td>
               <td>
                 <b>${invoice.productName}</b>
-                <div style="font-size: 11px; color: #64748b;">Factory standard batch production unit</div>
               </td>
               <td class="text-center">${invoice.outputUnit || 'units'}</td>
-              <td class="text-right">${(invoice.quantity || invoice.bagQuantity || 1).toLocaleString('en-IN')}</td>
+              <td class="text-right">${formatNumber(invoice.quantity || invoice.bagQuantity || 1, symbol)}</td>
               <td class="text-right">${money(invoice.unitPrice)}</td>
               <td class="text-right"><b>${money(invoice.subtotal)}</b></td>
             </tr>

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTaxIdLabel } from '../../../hooks/useTaxIdLabel';
 import { useCurrencySymbol } from '../../../hooks/useMoney';
 import { customerSchema } from '../../../validation/schemas';
 import { useCreateCustomer } from '../../../hooks/api/useCustomers';
@@ -19,6 +20,7 @@ export interface AddCustomerPageProps {
 
 /** Add Customer: the essentials first; credit, tax and notes are optional. */
 export const AddCustomerPage: React.FC<AddCustomerPageProps> = ({ onClose }) => {
+  const taxId = useTaxIdLabel();
   const symbol = useCurrencySymbol();
   const create = useCreateCustomer();
   const setBannerAlert = useAppStore((s) => s.setBannerAlert);
@@ -107,7 +109,7 @@ export const AddCustomerPage: React.FC<AddCustomerPageProps> = ({ onClose }) => 
           prefix={symbol}
         />
         <TextInput
-          label="GSTIN / Tax ID"
+          label={taxId}
           value={f.gstin}
           onChangeText={set('gstin')}
           autoCapitalize="characters"

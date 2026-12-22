@@ -15,6 +15,7 @@ import {
   Badge,
   Box,
   Button,
+  ActionCard,
   Card,
   ConfirmDialog,
   EmptyState,
@@ -26,7 +27,7 @@ import {
   Typography,
 } from '../../components';
 
-/** Batches: what is running in the mixer right now, then what finished recently. */
+/** Batches: what is running right now, then what finished recently. */
 export const BatchesScreen: React.FC = () => {
   const money = useMoney();
   const { data: batches = [], isLoading, refetch, isRefetching } = useProductionBatches();
@@ -98,7 +99,7 @@ export const BatchesScreen: React.FC = () => {
           {running.length === 0 ? (
             <EmptyState
               title="Nothing running"
-              description="Start a batch to load the mixer. It will appear here until you complete it."
+              description="Start a batch and it will appear here until you complete it."
             />
           ) : (
             running.map((b) => (
@@ -210,12 +211,11 @@ export const BatchesScreen: React.FC = () => {
             finished.map((b) => {
               const reversed = b.status === 'reversed';
               return (
-                <Card key={b.id} variant="elevated" padding="compact">
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={`${b.batchNumber} details`}
-                    onPress={() => openSheet('batch_detail', { batchId: b.id })}
-                  >
+                <ActionCard
+                  key={b.id}
+                  accessibilityLabel={`${b.batchNumber} details`}
+                  onPress={() => openSheet('batch_detail', { batchId: b.id })}
+                  header={
                     <Row justify="space-between" align="center" gap="sm">
                       <Box flex={1}>
                         <Typography variant="title" color="primary" numberOfLines={1}>
@@ -231,35 +231,24 @@ export const BatchesScreen: React.FC = () => {
                         size="sm"
                       />
                     </Row>
-                  </Pressable>
-                  <Row gap="sm" style={{ marginTop: theme.spacing.sm }}>
-                    {!reversed && (
-                      <Button
-                        label="Edit"
-                        variant="subtle"
-                        size="sm"
-                        leftIcon="create-outline"
-                        style={{ flex: 1 }}
-                        onPress={() => openSheet('edit_batch', { batchId: b.id })}
-                      />
-                    )}
-                    <Button
-                      label="Run again"
-                      variant="subtle"
-                      size="sm"
-                      leftIcon="repeat-outline"
-                      style={{ flex: 1 }}
-                      onPress={() => openSheet('start_batch', { rerunBatchId: b.id })}
-                    />
-                    <Button
-                      label="Delete"
-                      variant="ghost"
-                      size="sm"
-                      leftIcon="trash-outline"
-                      onPress={() => setDeletingBatch(b)}
-                    />
-                  </Row>
-                </Card>
+                  }
+                  actions={[
+                    ...(reversed
+                      ? []
+                      : [
+                          {
+                            label: 'Edit',
+                            icon: 'create-outline' as const,
+                            onPress: () => openSheet('edit_batch', { batchId: b.id }),
+                          },
+                        ]),
+                    {
+                      label: 'Run again',
+                      icon: 'repeat-outline' as const,
+                      onPress: () => openSheet('start_batch', { rerunBatchId: b.id }),
+                    },
+                  ]}
+                />
               );
             })
           )}

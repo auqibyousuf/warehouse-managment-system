@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useMoney, useCurrencySymbol } from '../../../hooks/useMoney';
+import { useMoney, useCurrencySymbol, useNumber } from '../../../hooks/useMoney';
 import { useRecordPayment, useSalesInvoices } from '../../../hooks/api/useSales';
 import { useCustomers } from '../../../hooks/api/useCustomers';
 import { useAppStore } from '../../../stores/useAppStore';
@@ -41,6 +41,7 @@ export const ReceivePaymentPage: React.FC<ReceivePaymentPageProps> = ({
   preselectedCustomerId,
   preselectedInvoiceId,
 }) => {
+  const num = useNumber();
   const money = useMoney();
   const symbol = useCurrencySymbol();
   const { data: customers = [] } = useCustomers();
@@ -145,7 +146,7 @@ export const ReceivePaymentPage: React.FC<ReceivePaymentPageProps> = ({
           <ChipPicker
             options={open.map((i) => ({
               value: i.id,
-              label: `${i.invoiceNumber} · ${symbol}${i.balanceDue.toLocaleString('en-IN')}`,
+              label: `${i.invoiceNumber} · ${symbol}${num(i.balanceDue)}`,
             }))}
             selected={invoiceId}
             onSelect={(v) => {

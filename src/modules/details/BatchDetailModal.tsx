@@ -52,7 +52,7 @@ export const BatchDetailModal: React.FC<BatchDetailModalProps> = ({
     products.find((p) => p.id === batch.productId) ??
     products.find((p) => p.name.toLowerCase() === batch.productName?.toLowerCase());
   const price = product?.sellingPricePerUnit ?? product?.sellingPricePerBag ?? 0;
-  const units = batch.status === 'confirmed' ? batch.unitsPacked : (batch.expectedUnits || 0);
+  const units = batch.status === 'confirmed' ? batch.unitsPacked : batch.expectedUnits || 0;
   const packSize =
     batch.unitsPacked > 0
       ? batch.actualFinishedQuantity / batch.unitsPacked

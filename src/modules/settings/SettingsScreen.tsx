@@ -1,4 +1,5 @@
 import { useCurrencySymbol } from '../../hooks/useMoney';
+import { useTaxIdLabel } from '../../hooks/useTaxIdLabel';
 import React, { useState } from 'react';
 import { router } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
@@ -26,6 +27,7 @@ import {
 
 /** Business profile, backup and sample data. Opened from the avatar in the top bar. */
 export const SettingsScreen: React.FC = () => {
+  const taxId = useTaxIdLabel();
   const symbol = useCurrencySymbol();
   const { data: settings } = useFactorySettings();
 
@@ -138,7 +140,7 @@ export const SettingsScreen: React.FC = () => {
               {Boolean(settings?.gstin) ? (
                 <Row justify="space-between">
                   <Typography variant="bodySmall" color="secondary">
-                    GSTIN / Tax ID:
+                    {taxId}:
                   </Typography>
                   <Typography variant="bodySmall" weight="semibold" color="primary">
                     {settings?.gstin}

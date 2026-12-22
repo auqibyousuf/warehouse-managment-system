@@ -1,4 +1,4 @@
-import { useMoney } from '../../../hooks/useMoney';
+import { useMoney, useNumber } from '../../../hooks/useMoney';
 import { theme } from '../../../theme';
 import React, { useState } from 'react';
 import { usePurchases } from '../../../hooks/api/useInventory';
@@ -18,6 +18,7 @@ export const PurchaseDetailModal: React.FC<PurchaseDetailModalProps> = ({
   onClose,
   purchaseId,
 }) => {
+  const num = useNumber();
   const money = useMoney();
   const [downloading, setDownloading] = useState(false);
   const { data: purchases = [] } = usePurchases();
@@ -150,7 +151,7 @@ export const PurchaseDetailModal: React.FC<PurchaseDetailModalProps> = ({
             </Box>
             <Box align="flex-end">
               <Typography variant="bodySmall" weight="bold" color="primary">
-                {purchase.quantity.toLocaleString('en-IN')} {purchase.unit}
+                {num(purchase.quantity)} {purchase.unit}
               </Typography>
               <Typography variant="bodySmall" weight="bold" color="brandDeep">
                 {money(purchase.totalAmount)}

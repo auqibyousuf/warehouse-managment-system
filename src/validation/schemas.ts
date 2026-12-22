@@ -9,7 +9,7 @@ export const batchRunSchema = z.object({
   setupId: z.string().min(1, 'Please select a production setup'),
   date: z.string().min(1, 'Date is required'),
   unitsPacked: z.number().int().positive('Units packed must be greater than 0'),
-  outputUnit: z.string().min(1, 'Production unit is required').default('bags'),
+  outputUnit: z.string().min(1, 'Production unit is required').default('units'),
   actualFinishedQuantity: z.number().positive('Finished quantity must be greater than 0'),
   baseUnit: z.string().min(1, 'Base measurement unit is required').default('kg'),
   measurableWastage: z.number().min(0, 'Wastage cannot be negative').default(0),
@@ -37,7 +37,7 @@ export const setupSchema = z.object({
   productName: z.string().min(1, 'Product name is required'),
   outputUnit: z
     .string()
-    .min(1, 'Enter output unit (e.g. bags, bottles, drums, boxes)')
+    .min(1, 'Enter an output unit (e.g. bags, bottles, boxes)')
     .default('units'),
   targetUnits: z.number().int().positive('Target units must be greater than 0'),
   unitSize: z.number().positive('Standard package size must be greater than 0'),
@@ -80,7 +80,7 @@ export const saleInvoiceSchema = z.object({
   customerId: z.string().min(1, 'Please select a customer'),
   productId: z.string().min(1, 'Please select a product'),
   quantity: z.number().int().positive('Quantity must be at least 1 unit'),
-  outputUnit: z.string().min(1, 'Unit is required').default('bags'),
+  outputUnit: z.string().min(1, 'Unit is required').default('units'),
   unitPrice: z.number().positive('Unit price must be greater than 0'),
   discount: z.number().min(0, 'Discount cannot be negative').default(0),
   amountPaidNow: z.number().min(0, 'Amount paid cannot be negative').default(0),
@@ -153,9 +153,10 @@ export const companyProfileSchema = z.object({
   termsAndConditions: z.string().optional(),
   // Preferences (kept as text while typing, converted on save)
   currencySymbol: z.string().trim().min(1, 'Enter a currency symbol').max(5, 'Up to 5 characters'),
-  defaultUnitName: z.string().trim().min(1, 'Enter a unit name, e.g. bags'),
+  defaultUnitName: z.string().trim().min(1, 'Enter a unit name, e.g. units, bags, boxes'),
   defaultBaseUnit: z.string().trim().min(1, 'Enter a measure, e.g. kg or L'),
   defaultUnitSize: z.string().refine((v) => Number(v) > 0, 'Enter a number above 0'),
+  taxIdLabel: z.string().trim().max(20).optional(),
   lowUnitsThreshold: z.string().refine((v) => v.trim() !== '' && Number(v) >= 0, 'Enter 0 or more'),
 });
 

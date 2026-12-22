@@ -1,5 +1,5 @@
 import React from 'react';
-import { useMoney } from '../../../hooks/useMoney';
+import { useMoney, useNumber } from '../../../hooks/useMoney';
 import { BatchBreakdown } from '../../../utils/batchEstimates';
 import { Badge, Button, Divider, Row, Stack, Typography } from '../../../components';
 
@@ -24,6 +24,7 @@ export const BatchBreakdownView: React.FC<BatchBreakdownViewProps> = ({
   estimate,
   onAddPrice,
 }) => {
+  const num = useNumber();
   const money = useMoney();
   const row = (
     label: string,
@@ -55,8 +56,8 @@ export const BatchBreakdownView: React.FC<BatchBreakdownViewProps> = ({
       </Typography>
       {b.units > 0 ? (
         row(
-          `${b.units.toLocaleString('en-IN')} ${outputUnit}`,
-          b.totalQuantity > 0 ? `${b.totalQuantity.toLocaleString('en-IN')} ${baseUnit}` : '',
+          `${num(b.units)} ${outputUnit}`,
+          b.totalQuantity > 0 ? `${num(b.totalQuantity)} ${baseUnit}` : '',
           { strong: true },
         )
       ) : (

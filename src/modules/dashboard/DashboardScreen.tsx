@@ -4,7 +4,7 @@ import { openSheet } from '../../navigation/sheets';
 import { goToTab } from '../../navigation/routes';
 import { theme, useColors } from '../../theme';
 import { batchStatusView } from '../../utils/batchStatus';
-import { useMoney } from '../../hooks/useMoney';
+import { useMoney, useNumber } from '../../hooks/useMoney';
 import { useDashboardMetrics } from '../../hooks/api/useDashboard';
 import { useProductionBatches, useProductionSetups } from '../../hooks/api/useProduction';
 import { useIngredients, useInventoryItems } from '../../hooks/api/useInventory';
@@ -77,6 +77,7 @@ const greeting = (hour: number) =>
 
 /** Home: what needs attention today, one tap to start a batch, how the business is doing. */
 export const DashboardScreen: React.FC = () => {
+  const num = useNumber();
   const colors = useColors();
   const money = useMoney();
   const { selectedPeriod, setSelectedPeriod } = useAppStore();
@@ -210,8 +211,8 @@ export const DashboardScreen: React.FC = () => {
               label={`${unitName.charAt(0).toUpperCase() + unitName.slice(1)} produced`}
               icon="cube"
               tone="success"
-              value={(metrics?.production.totalUnitsProduced ?? 0).toLocaleString('en-IN')}
-              caption={`${(metrics?.production.totalBaseQuantity ?? 0).toLocaleString('en-IN')} ${metrics?.production.baseUnit || 'kg'}`}
+              value={num(metrics?.production.totalUnitsProduced ?? 0)}
+              caption={`${num(metrics?.production.totalBaseQuantity ?? 0)} ${metrics?.production.baseUnit || 'kg'}`}
               onPress={() => goToTab('batches')}
             />
             <StatTile
@@ -310,7 +311,7 @@ export const DashboardScreen: React.FC = () => {
                 <Typography variant="bodySmall" color="secondary" style={{ marginTop: 2 }}>
                   {alertItem.name} is running low (
                   <Typography variant="dataMedium" color="primary">
-                    {alertItem.currentStock.toLocaleString('en-IN')} {alertItem.unit} remaining
+                    {num(alertItem.currentStock)} {alertItem.unit} remaining
                   </Typography>
                   ).{lowStock.length > 1 ? ` ${lowStock.length - 1} more below minimum.` : ''}
                 </Typography>

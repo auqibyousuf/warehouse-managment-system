@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Pressable } from 'react-native';
 import { openSheet } from '../../navigation/sheets';
 import { theme } from '../../theme';
 import { batchStatusView } from '../../utils/batchStatus';
@@ -7,6 +6,7 @@ import { useMoney } from '../../hooks/useMoney';
 import { useProductionSetups, useProductionBatches } from '../../hooks/api/useProduction';
 import { useIngredients } from '../../hooks/api/useInventory';
 import {
+  ActionCard,
   Badge,
   Box,
   Button,
@@ -91,12 +91,10 @@ export const ProductionScreen: React.FC<{ only?: ProductionTab }> = ({ only }) =
             0,
           );
           return (
-            <Card variant="elevated" padding="compact">
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`${setup.name} details`}
-                onPress={() => openSheet('recipe_detail', { setupId: setup.id })}
-              >
+            <ActionCard
+              accessibilityLabel={`${setup.name} details`}
+              onPress={() => openSheet('recipe_detail', { setupId: setup.id })}
+              header={
                 <Row gap="sm" align="center">
                   <IconTile icon="flask-outline" tone={active ? 'primary' : 'neutral'} size={40} />
                   <Box flex={1}>
@@ -114,28 +112,24 @@ export const ProductionScreen: React.FC<{ only?: ProductionTab }> = ({ only }) =
                     size="sm"
                   />
                 </Row>
-              </Pressable>
-              <Row gap="sm" style={{ marginTop: theme.spacing.sm }}>
-                <Button
-                  label="Edit"
-                  variant="subtle"
-                  size="sm"
-                  leftIcon="create-outline"
-                  style={{ flex: 1 }}
-                  onPress={() => openSheet('edit_setup', { setupId: setup.id })}
-                />
-                {active && (
-                  <Button
-                    label="Start batch"
-                    variant="subtle"
-                    size="sm"
-                    leftIcon="play-circle-outline"
-                    style={{ flex: 1 }}
-                    onPress={() => openSheet('start_batch', { setupId: setup.id })}
-                  />
-                )}
-              </Row>
-            </Card>
+              }
+              actions={[
+                {
+                  label: 'Edit',
+                  icon: 'create-outline',
+                  onPress: () => openSheet('edit_setup', { setupId: setup.id }),
+                },
+                ...(active
+                  ? [
+                      {
+                        label: 'Start batch',
+                        icon: 'play-circle-outline' as const,
+                        onPress: () => openSheet('start_batch', { setupId: setup.id }),
+                      },
+                    ]
+                  : []),
+              ]}
+            />
           );
         }}
       />

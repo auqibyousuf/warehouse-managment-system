@@ -141,3 +141,23 @@ Source: Stitch project "BatchIQ Warehouse Operations Manager" (20 screens, light
 
 - **Labelling:** what batches make is shown in Stock as a **Production item** (filter "Production items"), kept apart from raw material and packaging, and left out of the raw-material value line.
 - **Selling price lives in one place:** the production item. Stock details show "Selling price" with Add selling price / Change price; batch screens show the same button whenever the item has no price, so profit and value added can be shown. Recipes and raw materials never ask for a selling price.
+
+## 17. Generic app, modern UI (latest)
+
+**Findings**
+- *Industry lock-in:* the UI said "mixer" and "feed", placeholders named cattle-feed items and Indian suppliers, the sample data was a cattle-feed factory in Pune, "bags" was the fallback unit in five places and the unit presets were copied into three files, the PDF printed "Factory standard batch production unit", and the tax number was always called GSTIN.
+- *Region lock-in:* 30 places formatted numbers with the Indian locale whatever the currency.
+- *UI consistency:* the root error screen used hard-coded colors and ignored dark mode; the "tappable card with buttons" pattern was rebuilt by hand in several screens; a long hint beside a section label wrapped into the label.
+
+**Changes**
+- *Vocabulary:* "mixer" is gone. Runs are described as batches, and "Mixer loads" is now "Cycles". Placeholders are neutral (Flour, Sugar, Standard blend). Sample data is a generic ready-mix maker with neutral names, phones and addresses.
+- *Units:* presets live only in `src/constants/units.ts`; fallbacks come from the business's default unit, then `units`.
+- *Tax number:* editable name (GST, VAT, EIN, ...) in the business profile (`taxIdLabel`), used in every form, sheet and PDF.
+- *Numbers:* `useNumber()` formats by currency; no fixed locale in components.
+- *Look:* modern indigo palette on slate neutrals with emerald, amber and rose status, one brand hue in light and dark, larger radii (cards 16, buttons and inputs 12, sheets 24) and softer shadows. Tokens and `global.css` updated together.
+- *Shared components:* `ActionCard` (batches and recipes), `ErrorState` (themed error boundary), `FlowSection` hint layout.
+
+**Still open**
+- Internal names that predate the generic app are kept so saved data and backups still load: `finished_feed`, `bagWeightKg`, `bagsPacked`, `factoryName`. A versioned data migration should rename them before launch.
+- Invoices, Stock and Home still build their own tappable cards; moving them onto `ActionCard` is the next consolidation.
+- The default currency symbol is `₹` until the profile is edited; a first-run currency picker would remove that assumption.

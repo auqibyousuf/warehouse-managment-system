@@ -1,4 +1,5 @@
 import { theme } from '../../../theme';
+import { STOCK_UNITS } from '../../../constants/units';
 import React, { useState } from 'react';
 import { useCreateIngredient } from '../../../hooks/api/useInventory';
 import { useAppStore } from '../../../stores/useAppStore';
@@ -18,8 +19,6 @@ export interface CreateIngredientModalProps {
   onClose: () => void;
   onCreated?: (ing: any) => void;
 }
-
-const COMMON_RAW_UNITS = ['kg', 'L', 'g', 'ml', 'tons', 'bags', 'drums', 'pcs'];
 
 export const CreateIngredientModal: React.FC<CreateIngredientModalProps> = ({
   visible,
@@ -134,7 +133,7 @@ export const CreateIngredientModal: React.FC<CreateIngredientModalProps> = ({
         {/* Material Name */}
         <TextInput
           label="Material / Item Name"
-          placeholder="e.g. Rice Bran, Cane Molasses, Mineral Premix, Water"
+          placeholder="e.g. Flour, Sugar, Salt, Water"
           value={name}
           onChangeText={(val) => {
             setName(val);
@@ -149,7 +148,7 @@ export const CreateIngredientModal: React.FC<CreateIngredientModalProps> = ({
             Unit of Measurement
           </Typography>
           <Row gap="xs" wrap style={{ marginBottom: theme.spacing.sm }}>
-            {COMMON_RAW_UNITS.map((u) => (
+            {STOCK_UNITS.map((u) => (
               <Button
                 key={u}
                 label={u}
@@ -161,7 +160,7 @@ export const CreateIngredientModal: React.FC<CreateIngredientModalProps> = ({
           </Row>
           <TextInput
             label="Or Custom Unit"
-            placeholder="Type any unit: kg, L, bags, drums, pcs, etc."
+            placeholder="Type any unit, e.g. kg, L, pcs"
             value={unit}
             onChangeText={setUnit}
           />

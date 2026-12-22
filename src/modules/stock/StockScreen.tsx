@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Pressable, View, StyleSheet } from 'react-native';
 import { openSheet } from '../../navigation/sheets';
 import { theme, useColors } from '../../theme';
-import { useMoney } from '../../hooks/useMoney';
+import { useMoney, useNumber } from '../../hooks/useMoney';
 import { useInventoryItems } from '../../hooks/api/useInventory';
 import {
   Box,
@@ -24,6 +24,7 @@ type CategoryFilter = 'all' | 'raw_material' | 'packaging' | 'finished_feed' | '
 
 /** Stock & Materials: add or use stock in one tap, see what is low. */
 export const StockScreen: React.FC = () => {
+  const num = useNumber();
   const colors = useColors();
   const money = useMoney();
   const [category, setCategory] = useState<CategoryFilter>('all');
@@ -202,7 +203,7 @@ export const StockScreen: React.FC = () => {
                     </Typography>
                     <Row gap="xs" align="flex-end">
                       <Typography variant="h1" color={low ? 'warning' : 'primary'} tabular>
-                        {item.currentStock.toLocaleString('en-IN')}
+                        {num(item.currentStock)}
                       </Typography>
                       <Typography
                         variant="dataMedium"

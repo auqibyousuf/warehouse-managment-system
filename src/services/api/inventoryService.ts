@@ -1,6 +1,6 @@
 /**
  * BatchIQ - Inventory API Service
- * Comprehensive raw material, packaging, and finished feed stock tracking with ledger movements.
+ * Comprehensive raw material, packaging, and finished goods stock tracking with ledger movements.
  */
 
 import { getDB } from './mockDatabase';

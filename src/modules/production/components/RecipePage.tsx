@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useMoney, useCurrencySymbol } from '../../../hooks/useMoney';
+import { useMoney, useCurrencySymbol, useNumber } from '../../../hooks/useMoney';
 import {
   useCreateProductionSetup,
   useProductionSetups,
@@ -24,6 +24,7 @@ import {
   TextInput,
   Typography,
 } from '../../../components';
+import { FALLBACK_PACK_UNIT, MEASURE_UNITS, PACK_UNITS } from '../../../constants/units';
 import { CreateIngredientModal } from '../../inventory/components/CreateIngredientModal';
 
 export interface RecipePageProps {
@@ -38,11 +39,10 @@ interface Line {
 }
 
 const STEPS = ['Basics', 'Ingredients', 'Review'];
-const OUTPUT_UNITS = ['bags', 'bottles', 'drums', 'cans', 'cartons', 'boxes', 'pouches', 'units'];
-const BASE_UNITS = ['kg', 'L', 'g', 'ml', 'tons', 'pcs'];
 
 /** Recipe builder: what you make, how much per batch, and which stock items go into it. */
 export const RecipePage: React.FC<RecipePageProps> = ({ onClose, setupId }) => {
+  const num = useNumber();
   const money = useMoney();
   const symbol = useCurrencySymbol();
   const { data: setups = [] } = useProductionSetups();
@@ -60,7 +60,7 @@ export const RecipePage: React.FC<RecipePageProps> = ({ onClose, setupId }) => {
   const [name, setName] = useState('');
   const [productName, setProductName] = useState('');
   const [notes, setNotes] = useState('');
-  const [outputUnit, setOutputUnit] = useState(settings?.defaultUnitName ?? 'bags');
+  const [outputUnit, setOutputUnit] = useState(settings?.defaultUnitName ?? FALLBACK_PACK_UNIT);
   const [baseUnit, setBaseUnit] = useState(settings?.defaultBaseUnit ?? 'kg');
   const [unitSize, setUnitSize] = useState(
     settings?.defaultUnitSize ? String(settings.defaultUnitSize) : '',
@@ -78,7 +78,7 @@ export const RecipePage: React.FC<RecipePageProps> = ({ onClose, setupId }) => {
     setName(existing.name);
     setProductName(existing.productName);
     setNotes(existing.notes ?? '');
-    setOutputUnit(existing.outputUnit || 'bags');
+    setOutputUnit(existing.outputUnit || FALLBACK_PACK_UNIT);
     setBaseUnit(existing.baseUnit || 'kg');
     setUnitSize(String(existing.unitSize || existing.bagWeightKg || ''));
     setTargetUnits(String(existing.targetUnits || existing.targetBags || ''));
@@ -167,7 +167,7 @@ export const RecipePage: React.FC<RecipePageProps> = ({ onClose, setupId }) => {
       <FlowHeaderCard
         icon="flask-outline"
         title={existing ? `Edit ${existing.name}` : 'Create Recipe'}
-        description="List what goes into the mixer. You enter the output when you run a batch."
+        description="List the materials and quantities for one cycle. You enter the output when you run a batch."
         chip={`Step ${step + 1} of ${STEPS.length}`}
       />
       <StepIndicator steps={STEPS} current={step} />
@@ -179,7 +179,7 @@ export const RecipePage: React.FC<RecipePageProps> = ({ onClose, setupId }) => {
               label="Name"
               value={name}
               onChangeText={setName}
-              placeholder="e.g. Cattle feed standard mix"
+              placeholder="e.g. Standard blend"
             />
           </FlowSection>
           <FlowSection label="Finished product" hint="Optional">
@@ -188,7 +188,7 @@ export const RecipePage: React.FC<RecipePageProps> = ({ onClose, setupId }) => {
               hint="Leave empty to use the recipe name. Raw materials are picked in the next step."
               value={productName}
               onChangeText={setProductName}
-              placeholder="e.g. High-yield feed 20kg"
+              placeholder="e.g. Finished product name"
             />
             {products.length > 0 && (
               <ChipPicker
@@ -211,7 +211,7 @@ export const RecipePage: React.FC<RecipePageProps> = ({ onClose, setupId }) => {
               label="Mixing notes"
               value={notes}
               onChangeText={setNotes}
-              placeholder="e.g. mix dry items first, then molasses"
+              placeholder="e.g. blend dry items first, then add liquids"
               multiline
             />
           </FlowSection>
@@ -221,7 +221,7 @@ export const RecipePage: React.FC<RecipePageProps> = ({ onClose, setupId }) => {
 
           <FlowSection label="Usually packed as">
             <ChipPicker
-              options={OUTPUT_UNITS.map((u) => ({ value: u, label: u }))}
+              options={PACK_UNITS.map((u) => ({ value: u, label: u }))}
               selected={outputUnit}
               onSelect={(v) => setOutputUnit(String(v))}
             />
@@ -242,7 +242,7 @@ export const RecipePage: React.FC<RecipePageProps> = ({ onClose, setupId }) => {
               </Box>
             </Row>
             <ChipPicker
-              options={BASE_UNITS.map((u) => ({ value: u, label: u }))}
+              options={MEASURE_UNITS.map((u) => ({ value: u, label: u }))}
               selected={baseUnit}
               onSelect={(v) => setBaseUnit(String(v))}
             />
@@ -257,7 +257,7 @@ export const RecipePage: React.FC<RecipePageProps> = ({ onClose, setupId }) => {
             />
             {units > 0 && size > 0 && (
               <Typography variant="bodySmall" color="secondary">
-                One batch makes {(units * size).toLocaleString('en-IN')} {baseUnit}
+                One batch makes {num(units * size)} {baseUnit}
               </Typography>
             )}
           </FlowSection>
@@ -287,7 +287,7 @@ export const RecipePage: React.FC<RecipePageProps> = ({ onClose, setupId }) => {
             {view.length === 0 && (
               <EmptyState
                 title="No items yet"
-                description="Pick every material that goes into the mixer from your stock below."
+                description="Pick every material this recipe uses from your stock below."
               />
             )}
             <Stack gap="sm">
@@ -329,7 +329,7 @@ export const RecipePage: React.FC<RecipePageProps> = ({ onClose, setupId }) => {
             {adding && (
               <>
                 <Typography variant="label" color="muted">
-                  Tap each item to add it. Add as many as the mixer uses.
+                  Tap each item to add it. Add as many as the recipe needs.
                 </Typography>
                 <ChipPicker
                   options={usable

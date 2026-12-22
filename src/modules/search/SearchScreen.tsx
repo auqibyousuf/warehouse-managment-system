@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useMoney } from '../../hooks/useMoney';
+import { useMoney, useNumber } from '../../hooks/useMoney';
 import { openSheet } from '../../navigation/sheets';
 import { useCustomers } from '../../hooks/api/useCustomers';
 import { useInventoryItems, useSuppliers } from '../../hooks/api/useInventory';
@@ -31,6 +31,7 @@ interface Hit {
 
 /** One search across customers, invoices, stock items, recipes, batches and suppliers. */
 export const SearchScreen: React.FC = () => {
+  const num = useNumber();
   const money = useMoney();
   const [text, setText] = useState('');
   const query = text.trim().toLowerCase();
@@ -76,7 +77,7 @@ export const SearchScreen: React.FC = () => {
             .map((i) => ({
               id: i.id,
               title: i.name,
-              subtitle: `${i.currentStock.toLocaleString('en-IN')} ${i.unit}`,
+              subtitle: `${num(i.currentStock)} ${i.unit}`,
               badge: i.isLowStock ? 'Low' : undefined,
               onPress: () => openSheet('stock_detail', { itemId: i.id }),
             })),

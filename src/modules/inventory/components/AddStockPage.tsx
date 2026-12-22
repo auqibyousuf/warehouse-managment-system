@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { theme, useColors } from '../../../theme';
-import { useMoney, useCurrencySymbol } from '../../../hooks/useMoney';
+import { useMoney, useCurrencySymbol, useNumber } from '../../../hooks/useMoney';
 import { useIngredients, useSuppliers, useRecordPurchase } from '../../../hooks/api/useInventory';
 import { useAppStore } from '../../../stores/useAppStore';
 import {
@@ -34,6 +34,7 @@ const stepFor = (stock: number) => (stock >= 1000 ? 100 : stock >= 100 ? 10 : 1)
 
 /** Add Stock: record a delivery against a supplier. Full-page flow from the Stitch Lite design. */
 export const AddStockPage: React.FC<AddStockPageProps> = ({ onClose, preselectedItemId }) => {
+  const num = useNumber();
   const money = useMoney();
   const symbol = useCurrencySymbol();
   const colors = useColors();
@@ -116,7 +117,7 @@ export const AddStockPage: React.FC<AddStockPageProps> = ({ onClose, preselected
           <SelectedCard
             icon="cube-outline"
             title={item.name}
-            subtitle={`Current: ${item.currentStock.toLocaleString('en-IN')} ${item.unit} • ${money(item.unitCost)} / ${item.unit}`}
+            subtitle={`Current: ${num(item.currentStock)} ${item.unit} • ${money(item.unitCost)} / ${item.unit}`}
           />
         ) : (
           <Typography variant="bodySmall" color="secondary">
@@ -243,7 +244,7 @@ export const AddStockPage: React.FC<AddStockPageProps> = ({ onClose, preselected
           </Typography>
           <Row gap="sm" align="center">
             <Typography variant="h1" style={{ color: colors.onAccent.success }} tabular>
-              {projected.toLocaleString('en-IN')} {item.unit}
+              {num(projected)} {item.unit}
             </Typography>
             <Badge
               label={healthy ? 'Healthy level' : 'Still below minimum'}
@@ -252,8 +253,7 @@ export const AddStockPage: React.FC<AddStockPageProps> = ({ onClose, preselected
             />
           </Row>
           <Typography variant="bodySmall" style={{ color: colors.onAccent.success }}>
-            {item.currentStock.toLocaleString('en-IN')} {item.unit} current +{' '}
-            {quantity.toLocaleString('en-IN')} {item.unit} intake
+            {num(item.currentStock)} {item.unit} current + {num(quantity)} {item.unit} intake
           </Typography>
         </Box>
       )}

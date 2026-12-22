@@ -1,4 +1,5 @@
 import { useMoney } from '../../../hooks/useMoney';
+import { useTaxIdLabel } from '../../../hooks/useTaxIdLabel';
 import { openSheet } from '../../../navigation/sheets';
 import { theme } from '../../../theme';
 import React from 'react';
@@ -17,6 +18,7 @@ export const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({
   onClose,
   customerId,
 }) => {
+  const taxId = useTaxIdLabel();
   const money = useMoney();
   const { data: customers = [] } = useCustomers();
   const { data: invoices = [] } = useSalesInvoices();
@@ -121,7 +123,7 @@ export const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({
             {customer.gstin && (
               <Row justify="space-between">
                 <Typography variant="caption" color="secondary">
-                  GSTIN / Tax ID:
+                  {taxId}:
                 </Typography>
                 <Typography variant="caption" weight="semibold" color="primary">
                   {customer.gstin}

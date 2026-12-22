@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTaxIdLabel } from '../../hooks/useTaxIdLabel';
 import { openSheet } from '../../navigation/sheets';
 import { useMoney } from '../../hooks/useMoney';
 import { usePurchases, useSuppliers } from '../../hooks/api/useInventory';
@@ -17,6 +18,7 @@ export const SupplierDetailModal: React.FC<SupplierDetailModalProps> = ({
   onClose,
   supplierId,
 }) => {
+  const taxId = useTaxIdLabel();
   const money = useMoney();
   const { data: suppliers = [] } = useSuppliers();
   const { data: purchases = [] } = usePurchases();
@@ -62,7 +64,7 @@ export const SupplierDetailModal: React.FC<SupplierDetailModalProps> = ({
             ) : null}
             {supplier.gstNumber ? (
               <Typography variant="caption" color="muted">
-                GST {supplier.gstNumber}
+                {taxId} {supplier.gstNumber}
               </Typography>
             ) : null}
           </Stack>

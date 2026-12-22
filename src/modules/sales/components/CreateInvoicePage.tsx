@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useColors } from '../../../theme';
-import { useMoney, useCurrencySymbol } from '../../../hooks/useMoney';
+import { useMoney, useCurrencySymbol, useNumber } from '../../../hooks/useMoney';
 import { openSheet } from '../../../navigation/sheets';
 import { useCreateSaleInvoice } from '../../../hooks/api/useSales';
 import { useCustomers } from '../../../hooks/api/useCustomers';
@@ -54,6 +54,7 @@ const stockOf = (p: { currentStockUnits?: number; currentStockBags?: number }) =
 
 /** Create Invoice: customer, product, quantity, payment terms. Full-page flow from the Stitch Lite design. */
 export const CreateInvoicePage: React.FC<CreateInvoicePageProps> = ({ onClose }) => {
+  const num = useNumber();
   const colors = useColors();
   const money = useMoney();
   const symbol = useCurrencySymbol();
@@ -186,7 +187,7 @@ export const CreateInvoicePage: React.FC<CreateInvoicePageProps> = ({ onClose })
         />
         {product && (
           <Typography variant="bodySmall" color={overStock ? 'error' : 'secondary'}>
-            {available.toLocaleString('en-IN')} {unit} in stock
+            {num(available)} {unit} in stock
           </Typography>
         )}
         <QuantityStepper
