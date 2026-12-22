@@ -1,5 +1,5 @@
 /**
- * Cattle Feed Factory Management - Z-Index Stacking Tokens
+ * BatchIQ - Z-Index Stacking Tokens
  */
 
 export const zIndex = {

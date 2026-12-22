@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Pressable } from 'react-native';
 import { openSheet } from '../../navigation/sheets';
 import { theme } from '../../theme';
 import { batchStatusView } from '../../utils/batchStatus';
@@ -7,6 +6,8 @@ import { useMoney } from '../../hooks/useMoney';
 import { useProductionSetups, useProductionBatches } from '../../hooks/api/useProduction';
 import { useIngredients } from '../../hooks/api/useInventory';
 import {
+  ActionCard,
+  HeroSummary,
   Badge,
   Box,
   Button,
@@ -32,7 +33,45 @@ export const ProductionScreen: React.FC<{ only?: ProductionTab }> = ({ only }) =
   const { data: batches = [], isLoading: loadingBatches } = useProductionBatches();
   const { data: ingredients = [] } = useIngredients();
 
-  const header = (
+  const noRecipesYet = only === 'setups' && !loadingSetups && setups.length === 0;
+
+  const activeSetups = setups.filter((x) => x.status === 'active');
+  // A recipe is ready when every material is in stock for one round.
+  const readyCount = activeSetups.filter((x) =>
+    x.recipeItems.every(
+      (item) =>
+        (ingredients.find((i) => i.id === item.ingredientId)?.currentStock ?? 0) >=
+        item.targetQuantity,
+    ),
+  ).length;
+
+  const header = noRecipesYet ? (
+    <></>
+  ) : only === 'setups' ? (
+    <Stack gap="md" style={{ marginBottom: theme.spacing.md }}>
+      <HeroSummary
+        label="Your recipes"
+        value={String(setups.length)}
+        unit={setups.length === 1 ? 'recipe' : 'recipes'}
+        stats={[
+          { label: 'Active', value: String(activeSetups.length) },
+          { label: 'Ready to make', value: `${readyCount} of ${activeSetups.length}` },
+        ]}
+        actions={[
+          {
+            label: 'New recipe',
+            icon: 'add-circle-outline',
+            onPress: () => openSheet('create_setup'),
+          },
+          {
+            label: 'New batch',
+            icon: 'play-circle-outline',
+            onPress: () => openSheet('start_batch'),
+          },
+        ]}
+      />
+    </Stack>
+  ) : (
     <Stack gap="md" style={{ marginBottom: theme.spacing.md }}>
       <Row gap="sm" wrap>
         <Button
@@ -73,8 +112,9 @@ export const ProductionScreen: React.FC<{ only?: ProductionTab }> = ({ only }) =
             <LoadingState message="Loading recipes..." />
           ) : setups.length === 0 ? (
             <EmptyState
+              icon="book-outline"
               title="No recipes yet"
-              description="Create a recipe to prefill ingredients and quantities for daily batches."
+              description="A recipe lists the materials and quantities for one batch, so you can start a run in a few taps."
               actionLabel="+ New Recipe"
               onAction={() => openSheet('create_setup')}
             />
@@ -91,51 +131,78 @@ export const ProductionScreen: React.FC<{ only?: ProductionTab }> = ({ only }) =
             0,
           );
           return (
-            <Card variant="elevated" padding="compact">
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`${setup.name} details`}
-                onPress={() => openSheet('recipe_detail', { setupId: setup.id })}
-              >
-                <Row gap="sm" align="center">
-                  <IconTile icon="flask-outline" tone={active ? 'primary' : 'neutral'} size={40} />
-                  <Box flex={1}>
-                    <Typography variant="title" color="primary" numberOfLines={1}>
-                      {setup.name}
+            <ActionCard
+              accessibilityLabel={`${setup.name} details`}
+              onPress={() => openSheet('recipe_detail', { setupId: setup.id })}
+              header={
+                <Stack gap="sm">
+                  <Row gap="sm" align="center">
+                    <IconTile
+                      icon="flask-outline"
+                      tone={active ? 'primary' : 'neutral'}
+                      size={40}
+                    />
+                    <Box flex={1}>
+                      <Typography variant="title" color="primary" numberOfLines={1}>
+                        {setup.name}
+                      </Typography>
+                      <Typography variant="caption" color="muted" numberOfLines={1}>
+                        Makes {setup.productName}
+                      </Typography>
+                    </Box>
+                    <Badge
+                      label={active ? 'Active' : 'Paused'}
+                      variant={active ? 'success' : 'neutral'}
+                      size="sm"
+                    />
+                  </Row>
+                  <Row gap="xs" wrap>
+                    {setup.recipeItems.slice(0, 3).map((item) => (
+                      <Badge
+                        key={item.ingredientId}
+                        label={item.ingredientName}
+                        variant="neutral"
+                        size="sm"
+                        soft
+                      />
+                    ))}
+                    {setup.recipeItems.length > 3 ? (
+                      <Badge
+                        label={`+${setup.recipeItems.length - 3} more`}
+                        variant="neutral"
+                        size="sm"
+                        soft
+                      />
+                    ) : null}
+                  </Row>
+                  <Row justify="space-between" align="center">
+                    <Typography variant="caption" color="muted">
+                      Cost of one round
                     </Typography>
-                    <Typography variant="bodySmall" color="secondary" numberOfLines={1}>
-                      {setup.productName}
-                      {units > 0 && batchCost > 0 ? ` • ${money(batchCost / units)} per unit` : ''}
+                    <Typography variant="dataMedium" color="primary" tabular>
+                      {money(batchCost)}
+                      {units > 0 && batchCost > 0 ? ` · ${money(batchCost / units)} each` : ''}
                     </Typography>
-                  </Box>
-                  <Badge
-                    label={active ? 'Active' : 'Paused'}
-                    variant={active ? 'success' : 'neutral'}
-                    size="sm"
-                  />
-                </Row>
-              </Pressable>
-              <Row gap="sm" style={{ marginTop: theme.spacing.sm }}>
-                <Button
-                  label="Edit"
-                  variant="subtle"
-                  size="sm"
-                  leftIcon="create-outline"
-                  style={{ flex: 1 }}
-                  onPress={() => openSheet('edit_setup', { setupId: setup.id })}
-                />
-                {active && (
-                  <Button
-                    label="Start batch"
-                    variant="subtle"
-                    size="sm"
-                    leftIcon="play-circle-outline"
-                    style={{ flex: 1 }}
-                    onPress={() => openSheet('start_batch', { setupId: setup.id })}
-                  />
-                )}
-              </Row>
-            </Card>
+                  </Row>
+                </Stack>
+              }
+              actions={[
+                {
+                  label: 'Edit',
+                  icon: 'create-outline',
+                  onPress: () => openSheet('edit_setup', { setupId: setup.id }),
+                },
+                ...(active
+                  ? [
+                      {
+                        label: 'Start batch',
+                        icon: 'play-circle-outline' as const,
+                        onPress: () => openSheet('start_batch', { setupId: setup.id }),
+                      },
+                    ]
+                  : []),
+              ]}
+            />
           );
         }}
       />

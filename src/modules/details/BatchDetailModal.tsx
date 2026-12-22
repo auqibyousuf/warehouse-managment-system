@@ -1,10 +1,12 @@
 import { openSheet } from '../../navigation/sheets';
+import { expenseCategoryLabel } from '../../constants/expenseCategories';
+import { useExpenses } from '../../hooks/api/useExpenses';
 import { batchBreakdown, formatDuration, ratesFor } from '../../utils/batchEstimates';
 import { useProducts } from '../../hooks/api/useInventory';
 import { BatchBreakdownView } from '../production/components/BatchBreakdownView';
 import { batchStatusView } from '../../utils/batchStatus';
 import React, { useState } from 'react';
-import { useMoney } from '../../hooks/useMoney';
+import { useMoney, useNumber } from '../../hooks/useMoney';
 import {
   useDeleteBatch,
   useProductionBatches,
@@ -17,7 +19,7 @@ import {
   Button,
   Card,
   ConfirmDialog,
-  InsetStats,
+  HeroSummary,
   Modal,
   Row,
   Stack,
@@ -37,6 +39,7 @@ export const BatchDetailModal: React.FC<BatchDetailModalProps> = ({
   batchId,
 }) => {
   const money = useMoney();
+  const num = useNumber();
   const { data: batches = [] } = useProductionBatches();
   const reverse = useReverseProductionBatch();
   const setBannerAlert = useAppStore((s) => s.setBannerAlert);
@@ -45,6 +48,7 @@ export const BatchDetailModal: React.FC<BatchDetailModalProps> = ({
   const remove = useDeleteBatch();
 
   const { data: products = [] } = useProducts();
+  const { data: expenses = [] } = useExpenses();
   const batch = batches.find((b) => b.id === batchId);
   if (!batch) return null;
   const rates = batch.durationMinutes ? ratesFor(batch.unitsPacked, batch.durationMinutes) : null;
@@ -52,11 +56,12 @@ export const BatchDetailModal: React.FC<BatchDetailModalProps> = ({
     products.find((p) => p.id === batch.productId) ??
     products.find((p) => p.name.toLowerCase() === batch.productName?.toLowerCase());
   const price = product?.sellingPricePerUnit ?? product?.sellingPricePerBag ?? 0;
-  const units = batch.status === 'confirmed' ? batch.unitsPacked : (batch.expectedUnits || 0);
+  const units = batch.status === 'confirmed' ? batch.unitsPacked : batch.expectedUnits || 0;
   const packSize =
     batch.unitsPacked > 0
       ? batch.actualFinishedQuantity / batch.unitsPacked
       : product?.unitSize || 0;
+  const attached = expenses.filter((e) => e.batchId === batch.id);
   const breakdown = batchBreakdown({
     lines: batch.itemsConsumed.map((i) => ({
       name: i.ingredientName,
@@ -65,6 +70,11 @@ export const BatchDetailModal: React.FC<BatchDetailModalProps> = ({
       rate: i.unitCostSnapshot,
     })),
     packagingCost: batch.packagingCost,
+    otherCosts: attached.map((e) => ({
+      label:
+        e.description && e.category === 'other' ? e.description : expenseCategoryLabel(e.category),
+      amount: e.amount,
+    })),
     units,
     packSize,
     price,
@@ -73,7 +83,7 @@ export const BatchDetailModal: React.FC<BatchDetailModalProps> = ({
   const reversed = batch.status === 'reversed';
   const running = batch.status === 'in_progress';
   const view = batchStatusView(batch.status);
-  const perUnit = batch.directCostPerUnit ?? batch.directCostPerBag ?? 0;
+  const perUnit = breakdown.costPerUnit;
 
   const handleDelete = async () => {
     try {
@@ -103,8 +113,8 @@ export const BatchDetailModal: React.FC<BatchDetailModalProps> = ({
         reason: 'Operator reversal from batch details',
       });
       setBannerAlert({
-        title: 'Batch reversed',
-        message: `${batch.batchNumber} reversed. Ingredients and packaging are back in stock.`,
+        title: 'Batch undone',
+        message: `${batch.batchNumber} undone. Materials and packing are back in stock.`,
         variant: 'warning',
       });
       setConfirming(false);
@@ -125,7 +135,7 @@ export const BatchDetailModal: React.FC<BatchDetailModalProps> = ({
         secondaryAction={{ label: 'Close', onPress: onClose }}
         primaryAction={
           reversed
-            ? { label: 'Run again', onPress: rerun }
+            ? { label: 'Repeat batch', onPress: rerun }
             : running
               ? {
                   label: 'Complete Batch',
@@ -135,7 +145,7 @@ export const BatchDetailModal: React.FC<BatchDetailModalProps> = ({
                   },
                   variant: 'success',
                 }
-              : { label: 'Run again', onPress: rerun }
+              : { label: 'Repeat batch', onPress: rerun }
         }
       >
         <Stack gap="md">
@@ -162,7 +172,7 @@ export const BatchDetailModal: React.FC<BatchDetailModalProps> = ({
               />
             )}
             <Button
-              label="Run again"
+              label="Repeat batch"
               variant="subtle"
               size="sm"
               leftIcon="repeat-outline"
@@ -177,13 +187,16 @@ export const BatchDetailModal: React.FC<BatchDetailModalProps> = ({
             />
           </Row>
 
-          <InsetStats
+          <HeroSummary
+            label={running ? 'Running' : 'Made'}
+            value={running ? '—' : num(batch.unitsPacked)}
+            unit={running ? undefined : batch.outputUnit}
             stats={[
+              { label: 'Cost each', value: running ? '—' : money(perUnit) },
               {
-                label: 'Output',
-                value: running ? 'Not recorded' : `${batch.unitsPacked} ${batch.outputUnit}`,
+                label: 'Profit',
+                value: breakdown.sales ? money(breakdown.sales.gain) : 'Set a price',
               },
-              { label: 'Cost per unit', value: money(perUnit) },
             ]}
           />
 
@@ -194,6 +207,14 @@ export const BatchDetailModal: React.FC<BatchDetailModalProps> = ({
               baseUnit={batch.baseUnit || 'kg'}
               price={price}
               estimate={running}
+              onAddCost={
+                reversed
+                  ? undefined
+                  : () => {
+                      onClose();
+                      openSheet('create_expense', { batchId: batch.id });
+                    }
+              }
               onAddPrice={() => {
                 onClose();
                 openSheet('set_price', { productId: product?.id ?? batch.productId });
@@ -258,7 +279,7 @@ export const BatchDetailModal: React.FC<BatchDetailModalProps> = ({
 
           {!reversed && (
             <Button
-              label={running ? 'Cancel run (keep record)' : 'Reverse batch (keep record)'}
+              label={running ? 'Cancel run (keep record)' : 'Undo batch (keep record)'}
               variant="ghost"
               size="sm"
               onPress={() => setConfirming(true)}
@@ -298,13 +319,13 @@ export const BatchDetailModal: React.FC<BatchDetailModalProps> = ({
         visible={confirming}
         onClose={() => setConfirming(false)}
         onConfirm={handleReverse}
-        title={running ? 'Cancel this run?' : 'Reverse this batch?'}
+        title={running ? 'Cancel this run?' : 'Undo this batch?'}
         message={
           running
             ? 'The loaded materials return to stock. Nothing was produced yet.'
             : `Ingredients and packaging return to stock and ${batch.unitsPacked} ${batch.outputUnit} of finished goods are removed. This cannot be done if they were already sold.`
         }
-        confirmLabel={running ? 'Cancel run' : 'Reverse Batch'}
+        confirmLabel={running ? 'Cancel run' : 'Undo batch'}
         cancelLabel="Keep Batch"
         isDestructive
         loading={reverse.isPending}

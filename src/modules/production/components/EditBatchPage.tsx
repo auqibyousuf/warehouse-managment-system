@@ -102,8 +102,8 @@ export const EditBatchPage: React.FC<EditBatchPageProps> = ({ onClose, batchId }
       <FlowPage title="Edit Batch" onClose={onClose}>
         <Card padding="normal">
           <Typography variant="bodySmall" color="secondary">
-            {batch.batchNumber} was cancelled, so it cannot be edited. Use Run again to start a new
-            one from it.
+            {batch.batchNumber} was cancelled, so it cannot be edited. Use Repeat batch to start a
+            new one from it.
           </Typography>
           <Button label="Close" variant="ghost" onPress={onClose} />
         </Card>
@@ -127,10 +127,10 @@ export const EditBatchPage: React.FC<EditBatchPageProps> = ({ onClose, batchId }
       : product?.unitSize || 0);
 
   const packagingItem = ingredients.find((i) => i.category === 'packaging');
-  const packagingCostEstimate =
-    finished
-      ? (units || batch.unitsPacked) * (batch.packagingUnitCostSnapshot || packagingItem?.unitCost || 0)
-      : outputUnits * (packagingItem?.unitCost || 0);
+  const packagingCostEstimate = finished
+    ? (units || batch.unitsPacked) *
+      (batch.packagingUnitCostSnapshot || packagingItem?.unitCost || 0)
+    : outputUnits * (packagingItem?.unitCost || 0);
 
   const breakdown = batchBreakdown({
     lines: materialItems.map((m) => {
@@ -148,7 +148,7 @@ export const EditBatchPage: React.FC<EditBatchPageProps> = ({ onClose, batchId }
     price,
   });
 
-  const minutes = hours ? Math.round(Number(hours) * 60) : batch.durationMinutes ?? 0;
+  const minutes = hours ? Math.round(Number(hours) * 60) : (batch.durationMinutes ?? 0);
   const rates = ratesFor(units, minutes);
 
   const validateStep = (currentStep: number): string => {
@@ -238,7 +238,7 @@ export const EditBatchPage: React.FC<EditBatchPageProps> = ({ onClose, batchId }
         title={`${batch.batchNumber} · ${batch.productName}`}
         description={
           step === 0
-            ? 'Step 1: Check or adjust materials loaded into the mixer.'
+            ? 'Step 1: Check or adjust the materials used.'
             : step === 1 && finished
               ? 'Step 2: Output, pack size and production run time.'
               : 'Review batch details, gain and notes.'
@@ -251,7 +251,7 @@ export const EditBatchPage: React.FC<EditBatchPageProps> = ({ onClose, batchId }
       {step === 0 && (
         <>
           <FlowSection
-            label="Mixer recipe & setup"
+            label="Recipe"
             hint={batch.setupVersion ? `Recipe v${batch.setupVersion}` : undefined}
           >
             <Card variant="flat" padding="compact">
@@ -273,10 +273,7 @@ export const EditBatchPage: React.FC<EditBatchPageProps> = ({ onClose, batchId }
             </Card>
           </FlowSection>
 
-          <FlowSection
-            label="Materials loaded into mixer"
-            hint="Adjust raw materials used if different"
-          >
+          <FlowSection label="Materials used" hint="Adjust raw materials used if different">
             <Stack gap="sm">
               {materialItems.map((item) => {
                 const ing = ingredients.find((i) => i.id === item.ingredientId);
@@ -385,8 +382,8 @@ export const EditBatchPage: React.FC<EditBatchPageProps> = ({ onClose, batchId }
               </Card>
             ) : null}
             <Typography variant="bodySmall" color="secondary">
-              Changing output updates finished goods stock and packaging used, and recalculates
-              cost per unit.
+              Changing output updates finished goods stock and packaging used, and recalculates cost
+              per unit.
             </Typography>
           </FlowSection>
 

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useMoney, useCurrencySymbol } from '../../../hooks/useMoney';
+import { useMoney, useCurrencySymbol, useNumber } from '../../../hooks/useMoney';
 import { useRecordPayment, useSalesInvoices } from '../../../hooks/api/useSales';
 import { useCustomers } from '../../../hooks/api/useCustomers';
 import { useAppStore } from '../../../stores/useAppStore';
@@ -35,12 +35,13 @@ const METHODS: {
   { value: 'cheque', label: 'Cheque', icon: 'document-text-outline' },
 ];
 
-/** Receive Payment: collect money from a customer, optionally against one invoice. */
+/** Take payment: collect money from a customer, optionally against one invoice. */
 export const ReceivePaymentPage: React.FC<ReceivePaymentPageProps> = ({
   onClose,
   preselectedCustomerId,
   preselectedInvoiceId,
 }) => {
+  const num = useNumber();
   const money = useMoney();
   const symbol = useCurrencySymbol();
   const { data: customers = [] } = useCustomers();
@@ -81,7 +82,7 @@ export const ReceivePaymentPage: React.FC<ReceivePaymentPageProps> = ({
       });
       setBannerAlert({
         title: 'Payment received',
-        message: `${money(value)} from ${customer.name}. Their dues are updated.`,
+        message: `${money(value)} from ${customer.name}. Their pending amount is updated.`,
         variant: 'success',
       });
       onClose();
@@ -91,10 +92,10 @@ export const ReceivePaymentPage: React.FC<ReceivePaymentPageProps> = ({
   };
 
   return (
-    <FlowPage title="Receive Payment" onClose={onClose}>
+    <FlowPage title="Take payment" onClose={onClose}>
       <FlowHeaderCard
         icon="wallet-outline"
-        title="Receive Payment"
+        title="Take payment"
         description="Collect money against what a customer owes"
         chip="Collection"
       />
@@ -145,7 +146,7 @@ export const ReceivePaymentPage: React.FC<ReceivePaymentPageProps> = ({
           <ChipPicker
             options={open.map((i) => ({
               value: i.id,
-              label: `${i.invoiceNumber} · ${symbol}${i.balanceDue.toLocaleString('en-IN')}`,
+              label: `${i.invoiceNumber} · ${symbol}${num(i.balanceDue)}`,
             }))}
             selected={invoiceId}
             onSelect={(v) => {

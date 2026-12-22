@@ -88,8 +88,7 @@ export const QuantityStepper: React.FC<QuantityStepperProps> = ({
           alignItems: 'center',
           justifyContent: 'center',
           height: 48,
-          paddingHorizontal: theme.spacing.md,
-          gap: theme.spacing.sm,
+          paddingHorizontal: unit ? theme.spacing.xxl : theme.spacing.md,
           borderRadius: theme.radii.sm,
           borderWidth: 1,
           borderColor: focused ? colors.brand.primary : colors.border.subtle,
@@ -114,10 +113,10 @@ export const QuantityStepper: React.FC<QuantityStepperProps> = ({
           selectTextOnFocus
           style={[
             {
-              flexShrink: 1,
+              flex: 1,
               minWidth: 24,
-              textAlign: unit ? 'right' : 'center',
-              fontSize: 24,
+              textAlign: 'center',
+              fontSize: 20,
               fontFamily: theme.typography.fontFamilies.data.semibold,
               color: colors.text.primary,
               padding: 0,
@@ -127,10 +126,10 @@ export const QuantityStepper: React.FC<QuantityStepperProps> = ({
         />
         {unit ? (
           <Typography
-            variant="dataMedium"
-            color="secondary"
+            variant="caption"
+            color="muted"
             numberOfLines={1}
-            style={{ flexShrink: 0 }}
+            style={{ position: 'absolute', right: theme.spacing.md }}
           >
             {unit}
           </Typography>

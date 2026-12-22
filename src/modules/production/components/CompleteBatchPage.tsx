@@ -1,4 +1,5 @@
 import { openSheet } from '../../../navigation/sheets';
+import { useCurrencySymbol, useNumber } from '../../../hooks/useMoney';
 import React, { useState } from 'react';
 import {
   useCompleteBatchRun,
@@ -6,12 +7,15 @@ import {
   useProductionSetups,
 } from '../../../hooks/api/useProduction';
 import { useIngredients, useProducts } from '../../../hooks/api/useInventory';
+import { EXPENSE_CATEGORIES, expenseCategoryLabel } from '../../../constants/expenseCategories';
+import { ExpenseCategory } from '../../../types';
 import { batchBreakdown, formatDuration, ratesFor } from '../../../utils/batchEstimates';
 import { BatchBreakdownView } from './BatchBreakdownView';
 import { useFactorySettings } from '../../../hooks/api/useDashboard';
 import { useAppStore } from '../../../stores/useAppStore';
 import {
   Box,
+  ChipPicker,
   Button,
   Card,
   FlowHeaderCard,
@@ -31,6 +35,8 @@ export interface CompleteBatchPageProps {
 
 /** Complete Batch: now the output is known, record it. Finished stock and final cost are booked here. */
 export const CompleteBatchPage: React.FC<CompleteBatchPageProps> = ({ onClose, batchId }) => {
+  const num = useNumber();
+  const symbol = useCurrencySymbol();
   const { data: batches = [] } = useProductionBatches();
   const { data: setups = [] } = useProductionSetups();
   const { data: ingredients = [] } = useIngredients();
@@ -47,6 +53,9 @@ export const CompleteBatchPage: React.FC<CompleteBatchPageProps> = ({ onClose, b
   const [unit, setUnit] = useState<string | null>(null);
   const [wastage, setWastage] = useState('');
   const [notes, setNotes] = useState('');
+  const [extras, setExtras] = useState<{ id: number; category: ExpenseCategory; amount: string }[]>(
+    [],
+  );
   const [hoursText, setHoursText] = useState<string | null>(null);
   const [remember, setRemember] = useState(true);
   // Time since the run started, taken once when the page opens.
@@ -92,6 +101,10 @@ export const CompleteBatchPage: React.FC<CompleteBatchPageProps> = ({ onClose, b
       rate: i.unitCostSnapshot,
     })),
     packagingCost,
+    otherCosts: extras.map((x) => ({
+      label: expenseCategoryLabel(x.category),
+      amount: Number(x.amount) || 0,
+    })),
     units: made,
     packSize,
     price,
@@ -112,6 +125,9 @@ export const CompleteBatchPage: React.FC<CompleteBatchPageProps> = ({ onClose, b
           notes: notes.trim() || undefined,
           durationMinutes: minutes || undefined,
           rememberRate: remember,
+          extraCosts: extras
+            .filter((x) => Number(x.amount) > 0)
+            .map((x) => ({ category: x.category, amount: Number(x.amount) })),
         },
       });
       setBannerAlert({
@@ -135,7 +151,7 @@ export const CompleteBatchPage: React.FC<CompleteBatchPageProps> = ({ onClose, b
         chip="Running"
       />
 
-      <FlowSection label="Loaded into the mixer">
+      <FlowSection label="Materials used">
         <Stack gap="xs">
           {batch.itemsConsumed.map((i) => (
             <Row key={i.ingredientId} justify="space-between">
@@ -174,7 +190,7 @@ export const CompleteBatchPage: React.FC<CompleteBatchPageProps> = ({ onClose, b
         </Row>
         {made > 0 && packSize > 0 && (
           <Typography variant="bodySmall" color="secondary">
-            {finished.toLocaleString('en-IN')} {baseUnit} in total
+            {num(finished)} {baseUnit} in total
           </Typography>
         )}
       </FlowSection>
@@ -191,7 +207,7 @@ export const CompleteBatchPage: React.FC<CompleteBatchPageProps> = ({ onClose, b
           suffix="h"
           hint={
             elapsedMinutes
-              ? `Time since you started: ${formatDuration(elapsedMinutes)}. Edit it if the mixer ran for less.`
+              ? `Time since you started: ${formatDuration(elapsedMinutes)}. Edit it if the run was shorter.`
               : undefined
           }
         />
@@ -233,6 +249,58 @@ export const CompleteBatchPage: React.FC<CompleteBatchPageProps> = ({ onClose, b
           size="sm"
           leftIcon={remember ? 'checkmark-circle' : 'ellipse-outline'}
           onPress={() => setRemember((v) => !v)}
+        />
+      </FlowSection>
+
+      <FlowSection label="Other costs of this batch" hint="Optional">
+        <Typography variant="bodySmall" color="secondary">
+          Labour, power, transport or anything else spent on this run. They are saved under Expenses
+          and counted in the cost of this batch, so profit is exact.
+        </Typography>
+        {extras.map((x) => (
+          <Stack key={x.id} gap="xs">
+            <ChipPicker
+              options={EXPENSE_CATEGORIES.map((c) => ({ value: c.value, label: c.label }))}
+              selected={x.category}
+              onSelect={(v) =>
+                setExtras((prev) =>
+                  prev.map((p) => (p.id === x.id ? { ...p, category: v as ExpenseCategory } : p)),
+                )
+              }
+            />
+            <Row gap="sm" align="flex-end">
+              <Box flex={1}>
+                <TextInput
+                  label="Amount"
+                  value={x.amount}
+                  onChangeText={(t) =>
+                    setExtras((prev) => prev.map((p) => (p.id === x.id ? { ...p, amount: t } : p)))
+                  }
+                  keyboardType="numeric"
+                  prefix={symbol}
+                />
+              </Box>
+              <Button
+                label="Remove"
+                variant="ghost"
+                size="sm"
+                leftIcon="close"
+                onPress={() => setExtras((prev) => prev.filter((p) => p.id !== x.id))}
+              />
+            </Row>
+          </Stack>
+        ))}
+        <Button
+          label="Add a cost"
+          variant="subtle"
+          size="sm"
+          leftIcon="add"
+          onPress={() =>
+            setExtras((prev) => [
+              ...prev,
+              { id: Date.now() + prev.length, category: 'labour', amount: '' },
+            ])
+          }
         />
       </FlowSection>
 

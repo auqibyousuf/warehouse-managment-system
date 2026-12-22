@@ -17,6 +17,12 @@ const GROUPS: { title: string; items: ManageItem[] }[] = [
     title: 'Production & stock',
     items: [
       {
+        route: '/calculator',
+        title: 'Profit calculator',
+        description: 'Check cost, profit and the price to charge',
+        icon: 'calculator-outline',
+      },
+      {
         route: '/movements',
         title: 'Stock Movements',
         description: 'Every change to stock, with its source',
@@ -47,8 +53,8 @@ const GROUPS: { title: string; items: ManageItem[] }[] = [
       },
       {
         route: '/ledger',
-        title: 'Financial Ledger',
-        description: 'Money in and out, by date',
+        title: 'Accounts',
+        description: 'Money received and paid, date-wise',
         icon: 'book-outline',
       },
     ],

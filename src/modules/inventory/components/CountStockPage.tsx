@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNumber } from '../../../hooks/useMoney';
 import { useAdjustStock, useInventoryItems } from '../../../hooks/api/useInventory';
 import { useAppStore } from '../../../stores/useAppStore';
 import {
@@ -21,8 +22,9 @@ export interface CountStockPageProps {
   preselectedItemId?: string | null;
 }
 
-/** Count Stock: correct the system to the physical count; leaves a permanent ledger entry. */
+/** Check stock: correct the system to the physical count; leaves a permanent ledger entry. */
 export const CountStockPage: React.FC<CountStockPageProps> = ({ onClose, preselectedItemId }) => {
+  const num = useNumber();
   const { data: items = [] } = useInventoryItems();
   const adjust = useAdjustStock();
   const setBannerAlert = useAppStore((s) => s.setBannerAlert);
@@ -60,10 +62,10 @@ export const CountStockPage: React.FC<CountStockPageProps> = ({ onClose, presele
   };
 
   return (
-    <FlowPage title="Count Stock" onClose={onClose}>
+    <FlowPage title="Check stock" onClose={onClose}>
       <FlowHeaderCard
         icon="clipboard-outline"
-        title="Physical Count"
+        title="Stock check"
         description="Match the system to what is actually on the floor"
         chip="Audit"
       />
@@ -87,7 +89,7 @@ export const CountStockPage: React.FC<CountStockPageProps> = ({ onClose, presele
             subtitle="System stock"
             right={
               <Typography variant="dataLarge" tabular>
-                {item.currentStock.toLocaleString('en-IN')} {item.unit}
+                {num(item.currentStock)} {item.unit}
               </Typography>
             }
           />
@@ -122,7 +124,7 @@ export const CountStockPage: React.FC<CountStockPageProps> = ({ onClose, presele
               Difference
             </Typography>
             <Badge
-              label={`${delta > 0 ? '+' : ''}${delta.toLocaleString('en-IN')} ${item.unit}`}
+              label={`${delta > 0 ? '+' : ''}${num(delta)} ${item.unit}`}
               variant={delta === 0 ? 'neutral' : delta > 0 ? 'success' : 'warning'}
               size="sm"
             />

@@ -16,6 +16,7 @@ import {
   Button,
   Badge,
   ChipPicker,
+  HeroSummary,
   LoadingState,
   EmptyState,
   ScreenList,
@@ -134,105 +135,31 @@ export const InvoicesScreen: React.FC = () => {
     );
   };
 
-  const header = (
-    <Stack gap="md" style={{ marginBottom: theme.spacing.md }}>
-      <Card variant="elevated" padding="none">
-        <Row
-          justify="space-between"
-          align="center"
-          style={{
-            paddingHorizontal: theme.spacing.base,
-            paddingVertical: theme.spacing.sm,
-            backgroundColor: colors.background.surfaceSecondary,
-          }}
-        >
-          <Row gap="xs" align="center">
-            <Icon name="calendar-outline" size={18} color="brandPrimary" />
-            <Typography variant="title" color="primary">
-              This month overview
-            </Typography>
-          </Row>
-          <Typography variant="label" color="success">
-            {monthLabel}
-          </Typography>
-        </Row>
-        <Stack gap="sm" style={{ padding: theme.spacing.base }}>
-          <Row justify="space-between" align="center">
-            <Typography variant="bodyMedium" color="secondary">
-              Total billed sales
-            </Typography>
-            <Typography variant="h1" color="primary" tabular>
-              {money(billed)}
-            </Typography>
-          </Row>
-          <Row gap="sm" align="stretch">
-            <Box
-              flex={1}
-              style={{
-                padding: theme.spacing.sm,
-                borderRadius: theme.radii.sm,
-                backgroundColor: colors.background.surfaceSecondary,
-              }}
-            >
-              <Row gap="xxs" align="center">
-                <Box
-                  style={{
-                    width: 8,
-                    height: 8,
-                    borderRadius: 4,
-                    backgroundColor: colors.accent.warning,
-                  }}
-                />
-                <Typography variant="label" color="secondary">
-                  Awaiting payment
-                </Typography>
-              </Row>
-              <Typography variant="dataLarge" color="warning" tabular>
-                {money(awaiting)}
-              </Typography>
-              <Typography variant="bodySmall" color="secondary">
-                {unpaidCount} invoice{unpaidCount === 1 ? '' : 's'} pending
-              </Typography>
-            </Box>
-            <Box
-              flex={1}
-              style={{
-                padding: theme.spacing.sm,
-                borderRadius: theme.radii.sm,
-                backgroundColor: colors.background.surfaceSecondary,
-              }}
-            >
-              <Row gap="xxs" align="center">
-                <Box
-                  style={{
-                    width: 8,
-                    height: 8,
-                    borderRadius: 4,
-                    backgroundColor: colors.accent.success,
-                  }}
-                />
-                <Typography variant="label" color="secondary">
-                  Received
-                </Typography>
-              </Row>
-              <Typography variant="dataLarge" color="success" tabular>
-                {money(received)}
-              </Typography>
-              <Typography variant="bodySmall" color="secondary">
-                {monthInvoices.length - unpaidCount} cleared
-              </Typography>
-            </Box>
-          </Row>
-        </Stack>
-      </Card>
+  const noInvoicesYet = !isLoading && invoices.length === 0;
 
-      <Button
-        label="+ New Invoice / Dispatch Bill"
-        variant="primary"
-        size="lg"
-        leftIcon="document-text-outline"
-        fullWidth
-        onPress={() => openSheet('create_sale')}
+  const header = noInvoicesYet ? (
+    <></>
+  ) : (
+    <Stack gap="md" style={{ marginBottom: theme.spacing.md }}>
+      <HeroSummary
+        label={`Sales in ${monthLabel}`}
+        value={money(billed)}
+        stats={[
+          { label: `Pending (${unpaidCount})`, value: money(awaiting) },
+          { label: 'Received', value: money(received) },
+        ]}
+        actions={[
+          {
+            label: 'New invoice',
+            icon: 'document-text-outline',
+            onPress: () => openSheet('create_sale'),
+          },
+          {
+            label: 'Take payment',
+            icon: 'cash-outline',
+            onPress: () => openSheet('record_payment'),
+          },
+        ]}
       />
 
       <ChipPicker
@@ -256,12 +183,19 @@ export const InvoicesScreen: React.FC = () => {
       placeholder={
         isLoading ? (
           <LoadingState message="Loading invoices..." />
+        ) : noInvoicesYet ? (
+          <EmptyState
+            icon="receipt-outline"
+            title="No invoices yet"
+            description="Invoices appear here when you sell what you make. Add a customer and a finished product first."
+            actionLabel="Create invoice"
+            onAction={() => openSheet('create_sale')}
+          />
         ) : visible.length === 0 ? (
           <EmptyState
+            icon="search-outline"
             title="No invoices here"
-            description="Create an invoice when you dispatch goods to a customer."
-            actionLabel="New Invoice"
-            onAction={() => openSheet('create_sale')}
+            description="Nothing matches this filter."
           />
         ) : null
       }

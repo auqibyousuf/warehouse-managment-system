@@ -1,3 +1,4 @@
+import { STOCK_UNITS } from '../../../constants/units';
 import React, { useState } from 'react';
 import {
   useDeleteIngredient,
@@ -24,8 +25,6 @@ export interface EditStockItemPageProps {
   onClose: () => void;
   itemId: string | null;
 }
-
-const UNITS = ['kg', 'L', 'g', 'ml', 'tons', 'bags', 'drums', 'pcs'];
 
 /** Edit a raw material or packaging item. Stock changes here are logged as an audit adjustment. */
 export const EditStockItemPage: React.FC<EditStockItemPageProps> = ({ onClose, itemId }) => {
@@ -120,7 +119,7 @@ export const EditStockItemPage: React.FC<EditStockItemPageProps> = ({ onClose, i
 
       <FlowSection label="Unit">
         <ChipPicker
-          options={UNITS.map((u) => ({ value: u, label: u }))}
+          options={STOCK_UNITS.map((u) => ({ value: u, label: u }))}
           selected={unit}
           onSelect={(v) => setUnit(String(v))}
         />

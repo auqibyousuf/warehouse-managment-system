@@ -76,12 +76,16 @@ export interface BatchBreakdownInput {
   packSize: number;
   /** Selling price of one pack; 0 when not set. */
   price: number;
+  /** Other costs of the batch: labour, power, transport... */
+  otherCosts?: { label: string; amount: number }[];
 }
 
 export interface BatchBreakdown {
   lines: (BreakdownLine & { cost: number; sharePct: number })[];
   materialsCost: number;
   packagingCost: number;
+  otherCosts: { label: string; amount: number }[];
+  otherCost: number;
   totalCost: number;
   units: number;
   /** Total made in the base unit (packs × pack size), 0 when pack size unknown. */
@@ -105,7 +109,9 @@ export interface BatchBreakdown {
 export const batchBreakdown = (input: BatchBreakdownInput): BatchBreakdown => {
   const costed = input.lines.map((l) => ({ ...l, cost: l.quantity * l.rate }));
   const materialsCost = costed.reduce((sum, l) => sum + l.cost, 0);
-  const totalCost = materialsCost + input.packagingCost;
+  const otherCosts = (input.otherCosts ?? []).filter((c) => c.amount > 0);
+  const otherCost = otherCosts.reduce((sum, c) => sum + c.amount, 0);
+  const totalCost = materialsCost + input.packagingCost + otherCost;
   const units = input.units > 0 ? input.units : 0;
   const totalQuantity = units * (input.packSize > 0 ? input.packSize : 0);
   const salesValue = units * input.price;
@@ -116,6 +122,8 @@ export const batchBreakdown = (input: BatchBreakdownInput): BatchBreakdown => {
     })),
     materialsCost,
     packagingCost: input.packagingCost,
+    otherCosts,
+    otherCost,
     totalCost,
     units,
     totalQuantity,

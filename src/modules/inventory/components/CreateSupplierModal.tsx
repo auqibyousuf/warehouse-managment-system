@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTaxIdLabel } from '../../../hooks/useTaxIdLabel';
 import { useCreateSupplier } from '../../../hooks/api/useInventory';
 import { useAppStore } from '../../../stores/useAppStore';
 import { Modal, Stack, Typography, TextInput } from '../../../components';
@@ -14,6 +15,7 @@ export const CreateSupplierModal: React.FC<CreateSupplierModalProps> = ({
   onClose,
   onCreated,
 }) => {
+  const taxId = useTaxIdLabel();
   const createSupplierMutation = useCreateSupplier();
   const setBannerAlert = useAppStore((s) => s.setBannerAlert);
 
@@ -73,7 +75,7 @@ export const CreateSupplierModal: React.FC<CreateSupplierModalProps> = ({
         onClose();
       }}
       title="Add New Supplier / Vendor"
-      subtitle="Register vendor for raw material inward bills"
+      subtitle="Add a supplier you buy raw material from"
       primaryAction={{
         label: createSupplierMutation.isPending ? 'Saving...' : 'Register Supplier',
         onPress: handleSubmit,
@@ -89,12 +91,12 @@ export const CreateSupplierModal: React.FC<CreateSupplierModalProps> = ({
     >
       <Stack gap="md">
         <Typography variant="caption" color="muted">
-          Add vendor details to track payable accounts, delivery bills, and inward stock lots.
+          Add supplier details to track what you owe and your stock bills.
         </Typography>
 
         <TextInput
           label="Supplier / Vendor Name"
-          placeholder="e.g. Kisan Agro Commodities Ltd, National Bags Corp"
+          placeholder="e.g. Summit Supplies Ltd"
           value={name}
           onChangeText={(val) => {
             setName(val);
@@ -112,7 +114,7 @@ export const CreateSupplierModal: React.FC<CreateSupplierModalProps> = ({
         />
 
         <TextInput
-          label="GST / Tax Identification Number (Optional)"
+          label={`${taxId} (Optional)`}
           placeholder="e.g. 29AAAAA0000A1Z5"
           value={gstNumber}
           onChangeText={setGstNumber}
@@ -120,7 +122,7 @@ export const CreateSupplierModal: React.FC<CreateSupplierModalProps> = ({
         />
 
         <TextInput
-          label="Warehouse / Factory Address (Optional)"
+          label="Address (Optional)"
           placeholder="City, State, Pin Code"
           value={address}
           onChangeText={setAddress}

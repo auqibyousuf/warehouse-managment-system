@@ -73,7 +73,7 @@ const SHEETS: Record<SheetName, (p: SheetParams) => React.ReactElement> = {
   customer_detail: (p) => (
     <CustomerDetailModal visible onClose={onClose} customerId={p.customerId ?? null} />
   ),
-  create_expense: () => <AddExpensePage onClose={onClose} />,
+  create_expense: (p) => <AddExpensePage onClose={onClose} batchId={p.batchId ?? null} />,
   company_profile: () => <CompanyProfilePage onClose={onClose} />,
   batch_detail: (p) => <BatchDetailModal visible onClose={onClose} batchId={p.batchId ?? null} />,
   profit_detail: (p) => <ProfitDetailModal visible onClose={onClose} period={p.period ?? null} />,

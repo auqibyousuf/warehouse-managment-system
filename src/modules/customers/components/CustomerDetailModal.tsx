@@ -1,4 +1,5 @@
 import { useMoney } from '../../../hooks/useMoney';
+import { useTaxIdLabel } from '../../../hooks/useTaxIdLabel';
 import { openSheet } from '../../../navigation/sheets';
 import { theme } from '../../../theme';
 import React from 'react';
@@ -17,6 +18,7 @@ export const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({
   onClose,
   customerId,
 }) => {
+  const taxId = useTaxIdLabel();
   const money = useMoney();
   const { data: customers = [] } = useCustomers();
   const { data: invoices = [] } = useSalesInvoices();
@@ -44,7 +46,7 @@ export const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({
       visible={visible}
       onClose={onClose}
       title={customer.name}
-      subtitle="Customer Account Ledger & Profile"
+      subtitle="Customer account and details"
       secondaryAction={{
         label: 'Close',
         onPress: onClose,
@@ -77,7 +79,7 @@ export const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({
             />
             {customer.outstandingBalance > 0 && (
               <Button
-                label="Receive Payment"
+                label="Take payment"
                 variant="primary"
                 size="sm"
                 leftIcon="cash-outline"
@@ -121,7 +123,7 @@ export const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({
             {customer.gstin && (
               <Row justify="space-between">
                 <Typography variant="caption" color="secondary">
-                  GSTIN / Tax ID:
+                  {taxId}:
                 </Typography>
                 <Typography variant="caption" weight="semibold" color="primary">
                   {customer.gstin}
@@ -191,7 +193,7 @@ export const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({
             </Box>
             <Box>
               <Typography variant="caption" color="muted">
-                Current Dues
+                Pending now
               </Typography>
               <Typography
                 variant="bodyMedium"

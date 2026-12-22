@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import { Pressable } from 'react-native';
 import { openSheet } from '../../navigation/sheets';
 import { goToTab } from '../../navigation/routes';
-import { theme } from '../../theme';
-import { useMoney } from '../../hooks/useMoney';
+import { theme, useColors } from '../../theme';
+import { useMoney, useNumber } from '../../hooks/useMoney';
+import { formatDuration } from '../../utils/batchEstimates';
 import {
   useDeleteBatch,
   useProductionBatches,
@@ -15,20 +16,25 @@ import {
   Badge,
   Box,
   Button,
+  ActionCard,
   Card,
   ConfirmDialog,
   EmptyState,
+  HeroSummary,
   IconTile,
   LoadingState,
+  ProgressBar,
   Row,
   ScreenContainer,
   Stack,
   Typography,
 } from '../../components';
 
-/** Batches: what is running in the mixer right now, then what finished recently. */
+/** Batches: what is running right now, then what finished recently. */
 export const BatchesScreen: React.FC = () => {
   const money = useMoney();
+  const num = useNumber();
+  const colors = useColors();
   const { data: batches = [], isLoading, refetch, isRefetching } = useProductionBatches();
   const cancelRun = useReverseProductionBatch();
   const deleteBatchMutation = useDeleteBatch();
@@ -37,6 +43,15 @@ export const BatchesScreen: React.FC = () => {
   const [deletingBatch, setDeletingBatch] = useState<ProductionBatch | null>(null);
 
   const running = batches.filter((b) => b.status === 'in_progress');
+  const monthPrefix = new Date().toISOString().slice(0, 7);
+  const monthDone = batches.filter(
+    (b) => b.status === 'confirmed' && b.date.startsWith(monthPrefix),
+  );
+  const doneThisMonth = monthDone.length;
+  const madeThisMonth = monthDone.reduce((sum, b) => sum + b.unitsPacked, 0);
+  const unitName = monthDone[0]?.outputUnit || 'packs';
+  // "Now" once, when the screen opens: enough to show how long a batch has been running.
+  const [openedAt] = useState(() => Date.now());
   const finished = batches.filter((b) => b.status !== 'in_progress').slice(0, 8);
 
   const cancel = async (id: string, label: string) => {
@@ -80,12 +95,22 @@ export const BatchesScreen: React.FC = () => {
   return (
     <ScreenContainer refreshing={isRefetching} onRefresh={refetch}>
       <Stack gap="lg">
-        <Button
-          label="+ Start New Batch"
-          size="lg"
-          leftIcon="play-circle-outline"
-          fullWidth
-          onPress={() => openSheet('start_batch')}
+        <HeroSummary
+          label="Running now"
+          value={String(running.length)}
+          unit={running.length === 1 ? 'batch' : 'batches'}
+          stats={[
+            { label: 'Made this month', value: `${num(madeThisMonth)} ${unitName}` },
+            { label: 'Batches done', value: String(doneThisMonth) },
+          ]}
+          actions={[
+            {
+              label: 'New batch',
+              icon: 'play-circle-outline',
+              onPress: () => openSheet('start_batch'),
+            },
+            { label: 'Recipes', icon: 'book-outline', onPress: () => goToTab('recipes') },
+          ]}
         />
 
         <Stack gap="sm">
@@ -97,8 +122,9 @@ export const BatchesScreen: React.FC = () => {
           </Row>
           {running.length === 0 ? (
             <EmptyState
+              icon="flask-outline"
               title="Nothing running"
-              description="Start a batch to load the mixer. It will appear here until you complete it."
+              description="Start a batch and it will appear here until you complete it."
             />
           ) : (
             running.map((b) => (
@@ -108,31 +134,50 @@ export const BatchesScreen: React.FC = () => {
                   accessibilityLabel={`${b.batchNumber} details`}
                   onPress={() => openSheet('batch_detail', { batchId: b.id })}
                 >
-                  <Row gap="sm" align="flex-start">
-                    <IconTile icon="sync" tone="info" size={32} />
-                    <Box flex={1}>
-                      <Row gap="xs" align="center">
-                        <Typography variant="dataMedium" color="secondary">
-                          {b.batchNumber.replace(/^BAT-\d+-/, '#')}
-                        </Typography>
-                        <Typography
-                          variant="title"
-                          color="primary"
-                          numberOfLines={1}
-                          style={{ flexShrink: 1 }}
-                        >
+                  <Stack gap="sm">
+                    <Row gap="sm" align="center">
+                      <IconTile icon="sync" tone="info" size={40} />
+                      <Box flex={1}>
+                        <Typography variant="title" color="primary" numberOfLines={1}>
                           {b.productName}
                         </Typography>
-                      </Row>
-                      <Typography variant="bodySmall" color="secondary">
-                        Started {b.date} · {b.itemsConsumed.length} items loaded
-                      </Typography>
-                      <Typography variant="bodySmall" color="secondary">
-                        Materials {money(b.ingredientCost)}
-                      </Typography>
-                    </Box>
-                    <Badge label="Running" variant="info" size="sm" />
-                  </Row>
+                        <Typography variant="caption" color="muted">
+                          {b.batchNumber} · {b.itemsConsumed.length} items used
+                        </Typography>
+                      </Box>
+                      <Badge label="Running" variant="info" size="sm" />
+                    </Row>
+                    {(() => {
+                      const minutes = b.startedAt
+                        ? Math.max(1, Math.round((openedAt - Date.parse(b.startedAt)) / 60000))
+                        : 0;
+                      const planned = (b.plannedHours ?? 0) * 60;
+                      return (
+                        <Box>
+                          {planned > 0 ? (
+                            <ProgressBar
+                              value={Math.min(1, minutes / planned)}
+                              color={colors.brand.primary}
+                              height={8}
+                              accessibilityLabel="Time used of the planned time"
+                            />
+                          ) : null}
+                          <Row justify="space-between" style={{ marginTop: theme.spacing.xs }}>
+                            <Typography variant="caption" color="muted">
+                              {minutes
+                                ? `Running for ${formatDuration(minutes)}`
+                                : `Started ${b.date}`}
+                            </Typography>
+                            <Typography variant="caption" color="muted">
+                              {planned > 0
+                                ? `Planned ${formatDuration(planned)}`
+                                : `Materials ${money(b.ingredientCost)}`}
+                            </Typography>
+                          </Row>
+                        </Box>
+                      );
+                    })()}
+                  </Stack>
                 </Pressable>
                 <Row gap="sm" style={{ marginTop: theme.spacing.sm }}>
                   {confirming === b.id ? (
@@ -210,56 +255,58 @@ export const BatchesScreen: React.FC = () => {
             finished.map((b) => {
               const reversed = b.status === 'reversed';
               return (
-                <Card key={b.id} variant="elevated" padding="compact">
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={`${b.batchNumber} details`}
-                    onPress={() => openSheet('batch_detail', { batchId: b.id })}
-                  >
-                    <Row justify="space-between" align="center" gap="sm">
+                <ActionCard
+                  key={b.id}
+                  accessibilityLabel={`${b.batchNumber} details`}
+                  onPress={() => openSheet('batch_detail', { batchId: b.id })}
+                  header={
+                    <Row gap="sm" align="center">
+                      <IconTile
+                        icon={reversed ? 'refresh' : 'checkmark'}
+                        tone={reversed ? 'danger' : 'success'}
+                        size={40}
+                      />
                       <Box flex={1}>
                         <Typography variant="title" color="primary" numberOfLines={1}>
                           {b.productName}
                         </Typography>
-                        <Typography variant="bodySmall" color="secondary">
-                          {reversed ? 'Cancelled' : `${b.unitsPacked} ${b.outputUnit}`} · {b.date}
+                        <Typography variant="caption" color="muted">
+                          {b.batchNumber} · {b.date}
                         </Typography>
                       </Box>
-                      <Badge
-                        label={reversed ? 'Cancelled' : 'Done'}
-                        variant={reversed ? 'danger' : 'success'}
-                        size="sm"
-                      />
+                      <Box align="flex-end">
+                        <Typography
+                          variant="dataMedium"
+                          color={reversed ? 'muted' : 'primary'}
+                          tabular
+                        >
+                          {reversed ? 'Undone' : `${num(b.unitsPacked)} ${b.outputUnit}`}
+                        </Typography>
+                        {!reversed && b.directCostPerUnit ? (
+                          <Typography variant="caption" color="muted">
+                            {money(b.directCostPerUnit)} each
+                          </Typography>
+                        ) : null}
+                      </Box>
                     </Row>
-                  </Pressable>
-                  <Row gap="sm" style={{ marginTop: theme.spacing.sm }}>
-                    {!reversed && (
-                      <Button
-                        label="Edit"
-                        variant="subtle"
-                        size="sm"
-                        leftIcon="create-outline"
-                        style={{ flex: 1 }}
-                        onPress={() => openSheet('edit_batch', { batchId: b.id })}
-                      />
-                    )}
-                    <Button
-                      label="Run again"
-                      variant="subtle"
-                      size="sm"
-                      leftIcon="repeat-outline"
-                      style={{ flex: 1 }}
-                      onPress={() => openSheet('start_batch', { rerunBatchId: b.id })}
-                    />
-                    <Button
-                      label="Delete"
-                      variant="ghost"
-                      size="sm"
-                      leftIcon="trash-outline"
-                      onPress={() => setDeletingBatch(b)}
-                    />
-                  </Row>
-                </Card>
+                  }
+                  actions={[
+                    ...(reversed
+                      ? []
+                      : [
+                          {
+                            label: 'Edit',
+                            icon: 'create-outline' as const,
+                            onPress: () => openSheet('edit_batch', { batchId: b.id }),
+                          },
+                        ]),
+                    {
+                      label: 'Repeat batch',
+                      icon: 'repeat-outline' as const,
+                      onPress: () => openSheet('start_batch', { rerunBatchId: b.id }),
+                    },
+                  ]}
+                />
               );
             })
           )}

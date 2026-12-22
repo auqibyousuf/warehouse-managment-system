@@ -1,15 +1,11 @@
 import { useCurrencySymbol } from '../../hooks/useMoney';
+import { useTaxIdLabel } from '../../hooks/useTaxIdLabel';
 import React, { useState } from 'react';
 import { router } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { openSheet } from '../../navigation/sheets';
 import { theme } from '../../theme';
-import {
-  clearDatabase,
-  exportDatabase,
-  importDatabase,
-  resetDB,
-} from '../../services/api/mockDatabase';
+import { clearDatabase, exportDatabase, importDatabase } from '../../services/api/mockDatabase';
 import { pickBackupFile, saveBackupFile } from '../../utils/backupFile';
 import { useFactorySettings } from '../../hooks/api/useDashboard';
 import { useAppStore } from '../../stores/useAppStore';
@@ -24,27 +20,15 @@ import {
   Typography,
 } from '../../components';
 
-/** Business profile, backup and sample data. Opened from the avatar in the top bar. */
+/** Business profile, backup and erase. Opened from the avatar in the top bar. */
 export const SettingsScreen: React.FC = () => {
+  const taxId = useTaxIdLabel();
   const symbol = useCurrencySymbol();
   const { data: settings } = useFactorySettings();
 
   const setBannerAlert = useAppStore((s) => s.setBannerAlert);
 
   const queryClient = useQueryClient();
-  const [confirmResetVisible, setConfirmResetVisible] = useState(false);
-
-  const handleResetData = () => {
-    resetDB();
-    queryClient.invalidateQueries();
-    setConfirmResetVisible(false);
-    setBannerAlert({
-      title: 'Sample data loaded',
-      message: 'Explore the app, then use Start fresh to clear it.',
-      variant: 'info',
-    });
-  };
-
   const [confirm, setConfirm] = useState<'clear' | null>(null);
 
   const handleBackup = async () => {
@@ -81,8 +65,8 @@ export const SettingsScreen: React.FC = () => {
     queryClient.invalidateQueries();
     setConfirm(null);
     setBannerAlert({
-      title: 'Fresh start',
-      message: 'All records were cleared. Your business profile was kept.',
+      title: 'Data erased',
+      message: 'Everything was cleared. Your business profile was kept.',
       variant: 'info',
     });
   };
@@ -138,7 +122,7 @@ export const SettingsScreen: React.FC = () => {
               {Boolean(settings?.gstin) ? (
                 <Row justify="space-between">
                   <Typography variant="bodySmall" color="secondary">
-                    GSTIN / Tax ID:
+                    {taxId}:
                   </Typography>
                   <Typography variant="bodySmall" weight="semibold" color="primary">
                     {settings?.gstin}
@@ -201,7 +185,9 @@ export const SettingsScreen: React.FC = () => {
                   Finished Goods Low-Stock Alert:
                 </Typography>
                 <Typography variant="bodySmall" weight="semibold" color="warning">
-                  Below {settings?.lowUnitsThreshold ?? 0} {settings?.defaultUnitName || 'units'}
+                  {settings?.lowUnitsThreshold
+                    ? `Below ${settings.lowUnitsThreshold} ${settings?.defaultUnitName || 'units'}`
+                    : 'Off'}
                 </Typography>
               </Row>
             </Stack>
@@ -214,13 +200,13 @@ export const SettingsScreen: React.FC = () => {
               color="brandDeep"
               style={{ marginBottom: theme.spacing.xsm }}
             >
-              Accounting Rules & Profit Principles
+              How profit is worked out
             </Typography>
             <Typography variant="caption" color="secondary" style={{ lineHeight: 18 }}>
-              • Cash collected is NOT revenue. Revenue is recognized upon invoiced dispatch.{'\n'}•
-              Unsold finished goods are inventory, NOT Cost of Goods Sold (COGS).{'\n'}• Direct
-              batch cost includes raw ingredients and packaging/container units consumed.{'\n'}•
-              Confirmed batches and sales are corrected via audited compensating reversals.
+              • Sales are counted when you make the invoice, not when money comes.{'\n'}• Stock you
+              have not sold yet is not a cost.{'\n'}• The cost of a batch is its materials, packing
+              and any cost you add to it.{'\n'}• If a batch or sale was wrong, undo it. The record
+              stays so your accounts remain clear.
             </Typography>
           </Card>
 
@@ -265,28 +251,22 @@ export const SettingsScreen: React.FC = () => {
               color="primary"
               style={{ marginBottom: theme.spacing.xsm }}
             >
-              Sample data
+              Erase all data
             </Typography>
             <Typography
               variant="bodySmall"
               color="secondary"
               style={{ marginBottom: theme.spacing.md }}
             >
-              Want to see how the app works? Load the sample data to explore, then use Start fresh
-              to clear it. Loading replaces everything now on this device.
+              Removes every recipe, batch, stock level, invoice, customer and expense from this
+              device and starts again. Your business profile stays. Save a backup first if you may
+              need anything back.
             </Typography>
             <Button
-              label="Start fresh (clear all records)"
+              label="Erase all data"
               variant="danger"
               leftIcon="trash-outline"
               onPress={() => setConfirm('clear')}
-              style={{ marginBottom: theme.spacing.sm }}
-            />
-            <Button
-              label="Load sample data"
-              variant="subtle"
-              leftIcon="refresh-outline"
-              onPress={() => setConfirmResetVisible(true)}
             />
           </Card>
 
@@ -294,19 +274,9 @@ export const SettingsScreen: React.FC = () => {
             visible={confirm === 'clear'}
             onClose={() => setConfirm(null)}
             onConfirm={handleClear}
-            title="Clear all records?"
+            title="Erase all data?"
             message="Every recipe, batch, stock level, invoice, customer and expense is removed. Your business profile stays. Save a backup first if you may need them."
-            confirmLabel="Clear everything"
-            isDestructive
-          />
-
-          <ConfirmDialog
-            visible={confirmResetVisible}
-            onClose={() => setConfirmResetVisible(false)}
-            onConfirm={handleResetData}
-            title="Load sample data?"
-            message="Every recipe, batch, stock level, invoice, customer and expense on this device will be replaced with the sample data. Save a backup first if you need them."
-            confirmLabel="Load sample data"
+            confirmLabel="Erase everything"
             isDestructive
           />
         </Stack>

@@ -141,3 +141,44 @@ Source: Stitch project "BatchIQ Warehouse Operations Manager" (20 screens, light
 
 - **Labelling:** what batches make is shown in Stock as a **Production item** (filter "Production items"), kept apart from raw material and packaging, and left out of the raw-material value line.
 - **Selling price lives in one place:** the production item. Stock details show "Selling price" with Add selling price / Change price; batch screens show the same button whenever the item has no price, so profit and value added can be shown. Recipes and raw materials never ask for a selling price.
+
+## 17. Generic app, modern UI (latest)
+
+**Findings**
+- *Industry lock-in:* the UI said "mixer" and "feed", placeholders named cattle-feed items and Indian suppliers, the sample data was a cattle-feed factory in Pune, "bags" was the fallback unit in five places and the unit presets were copied into three files, the PDF printed "Factory standard batch production unit", and the tax number was always called GSTIN.
+- *Region lock-in:* 30 places formatted numbers with the Indian locale whatever the currency.
+- *UI consistency:* the root error screen used hard-coded colors and ignored dark mode; the "tappable card with buttons" pattern was rebuilt by hand in several screens; a long hint beside a section label wrapped into the label.
+
+**Changes**
+- *Vocabulary:* "mixer" is gone. Runs are described as batches, and "Mixer loads" is now "Cycles". Placeholders are neutral (Flour, Sugar, Standard blend). Sample data is a generic ready-mix maker with neutral names, phones and addresses.
+- *Units:* presets live only in `src/constants/units.ts`; fallbacks come from the business's default unit, then `units`.
+- *Tax number:* editable name (GST, VAT, EIN, ...) in the business profile (`taxIdLabel`), used in every form, sheet and PDF.
+- *Numbers:* `useNumber()` formats by currency; no fixed locale in components.
+- *Look:* modern indigo palette on slate neutrals with emerald, amber and rose status, one brand hue in light and dark, larger radii (cards 16, buttons and inputs 12, sheets 24) and softer shadows. Tokens and `global.css` updated together.
+- *Shared components:* `ActionCard` (batches and recipes), `ErrorState` (themed error boundary), `FlowSection` hint layout.
+
+**Still open**
+- Internal names that predate the generic app are kept so saved data and backups still load: `finished_feed`, `bagWeightKg`, `bagsPacked`, `factoryName`. A versioned data migration should rename them before launch.
+- Invoices, Stock and Home still build their own tappable cards; moving them onto `ActionCard` is the next consolidation.
+- The default currency symbol is `₹` until the profile is edited; a first-run currency picker would remove that assumption.
+
+## 18. Fresh start, no sample data (latest)
+
+- **No sample data anywhere in the app.** The sample business moved to `src/services/api/__fixtures__/sampleDatabase.ts` and is used only by tests. A new install is empty, with neutral settings (no business name, `$`, unit `units`, no alert levels) that the business edits.
+- **First run:** Home shows a welcome card with a progress bar and four steps (name the business, add materials, create a recipe, start a batch). Zero tiles, period chips and money cards stay hidden until there is data. Stock, Recipes, Invoices and Batches each have their own empty state with one clear action; the controls that do nothing yet (hero tiles, filters, summary) are hidden.
+- **Settings:** "Load sample data" is gone; "Start fresh" became "Erase all data".
+
+## 19. Linked costs, profit calculator, redesign (latest)
+
+- **One set of costing rules** (`src/utils/costing.ts`): a batch costs its materials, packing and every expense attached to it; a product's unit cost is the weighted average of its finished batches; an invoice locks the unit cost at the time of sale (`unitCostAtSale`); an expense attached to a finished batch is part of that batch's cost and is never counted again as a running expense. The dashboard now uses these rules. Before, cost of goods sold used one average for the whole period.
+- **Costs are linked.** The Add expense page can attach a cost to a batch; Complete batch takes labour, power and other costs and saves them as attached expenses; the batch sheet lists them and offers "Add a cost to this batch"; deleting a batch removes its attached costs.
+- **Profit calculator** (Home quick action and Manage list): start from a recipe or blank, edit materials, rates and other costs, add this month's running expenses per pack, enter output and selling price, then see profit, profit %, cost per pack, the no-profit-no-loss price and the price to charge for a wanted profit %. It uses the same calculation as the batch screens, so the numbers match.
+- **Redesign:** floating pill tab bar, gradient profit hero with real 7-day bars, quick actions, compact set-up banner, gradient result card on the calculator.
+- **Language:** plain, simple Indian English across labels and messages.
+
+## 20. Same design on every tab (latest)
+
+- **Batches, Recipes, Stock, Invoices** now open with the same gradient hero as Home (`HeroSummary`: one big figure, two small figures, up to two buttons). Batches shows what is running and what was made this month; Recipes shows how many are ready to make with today's stock; Stock shows the value of stock and what is running low; Invoices shows the month's sales, pending and received.
+- **Running batches** show a progress bar of time used against planned time, and finished batches show output and cost each.
+- **Recipe cards** list the materials and the cost of one round and per pack. The recipe and batch sheets open with the same hero.
+- **Number box (`QuantityStepper`)** is smaller and centred, with the unit small at the right edge. This applies to every place it is used.

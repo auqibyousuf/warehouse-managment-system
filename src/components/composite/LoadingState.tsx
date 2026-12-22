@@ -8,10 +8,7 @@ export interface LoadingStateProps {
   style?: ViewStyle;
 }
 
-export const LoadingState: React.FC<LoadingStateProps> = ({
-  message = 'Loading factory data...',
-  style,
-}) => {
+export const LoadingState: React.FC<LoadingStateProps> = ({ message = 'Loading...', style }) => {
   const colors = useColors();
   return (
     <View style={[styles.container, style]}>

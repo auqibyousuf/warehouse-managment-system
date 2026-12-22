@@ -11,6 +11,7 @@ import {
   ProductionBatch,
   BatchIngredientConsumption,
   SetupStatus,
+  ExpenseCategory,
 } from '../../types';
 
 export interface CreateBatchInput {
@@ -90,6 +91,8 @@ export interface CompleteBatchRunInput {
   durationMinutes?: number;
   /** Save the measured rate on the recipe for future estimates. */
   rememberRate?: boolean;
+  /** Other costs of this batch (labour, power, transport...). Each is recorded as an expense attached to the batch. */
+  extraCosts?: { category: ExpenseCategory; amount: number; description?: string }[];
   date?: string;
   notes?: string;
 }
@@ -338,7 +341,8 @@ export const productionService = {
           })
         : existing.recipeItems;
 
-      const outputUnit = input.outputUnit || existing.outputUnit || 'bags';
+      const outputUnit =
+        input.outputUnit || existing.outputUnit || db.settings.defaultUnitName || 'units';
       const unitSize =
         input.unitSize || input.bagWeightKg || existing.unitSize || existing.bagWeightKg || 1;
       const baseUnit = input.baseUnit || existing.baseUnit || 'kg';
@@ -416,9 +420,14 @@ export const productionService = {
       if (!setup) throw new Error('Selected production setup does not exist');
 
       const product = db.products.find((p) => p.id === setup.productId);
-      if (!product) throw new Error('Associated finished feed product not found');
+      if (!product) throw new Error('Associated product not found');
 
-      const outputUnit = input.outputUnit || setup.outputUnit || product.outputUnit || 'bags';
+      const outputUnit =
+        input.outputUnit ||
+        setup.outputUnit ||
+        product.outputUnit ||
+        db.settings.defaultUnitName ||
+        'units';
       const unitsPacked =
         input.unitsPacked !== undefined ? input.unitsPacked : input.bagsPacked || 50;
       const packagingUsedUnits =
@@ -788,6 +797,22 @@ export const productionService = {
         referenceId: batch.id,
         notes: `Finished production from batch ${batch.batchNumber}`,
       });
+      for (const cost of input.extraCosts ?? []) {
+        if (!(cost.amount > 0)) continue;
+        db.expenses.unshift({
+          id: generateId('exp'),
+          expenseNumber: nextDocumentNumber(
+            'EXP',
+            db.expenses.map((e) => e.expenseNumber),
+          ),
+          date: today,
+          category: cost.category,
+          amount: cost.amount,
+          description: cost.description?.trim() || `Cost of ${batch.batchNumber}`,
+          paymentStatus: 'paid',
+          batchId: batch.id,
+        });
+      }
       return { ...batch };
     });
   },
@@ -919,7 +944,9 @@ export const productionService = {
           batch.ingredientCost = batch.itemsConsumed.reduce((sum, i) => sum + i.lineCost, 0);
           batch.directBatchCost = batch.ingredientCost + batch.packagingCost;
           if (batch.status === 'confirmed' && batch.unitsPacked > 0) {
-            batch.directCostPerUnit = Number((batch.directBatchCost / batch.unitsPacked).toFixed(2));
+            batch.directCostPerUnit = Number(
+              (batch.directBatchCost / batch.unitsPacked).toFixed(2),
+            );
             if (batch.actualFinishedQuantity > 0) {
               batch.directCostPerBaseUnit = Number(
                 (batch.directBatchCost / batch.actualFinishedQuantity).toFixed(2),
@@ -954,6 +981,7 @@ export const productionService = {
       db.movements = db.movements.filter(
         (m) => !(m.referenceType === 'batch' && m.referenceId === batchId),
       );
+      db.expenses = db.expenses.filter((e) => e.batchId !== batchId);
       db.batches.splice(index, 1);
     });
   },

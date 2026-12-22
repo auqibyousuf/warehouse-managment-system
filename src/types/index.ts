@@ -60,7 +60,9 @@ export interface FactorySettings {
   defaultBaseUnit: string; // e.g. 'kg', 'L'
   lowStockThresholdKg: number;
   lowUnitsThreshold: number;
-  // Aliases for cattle feed backward compatibility
+  /** What the business calls its tax number, e.g. GST, VAT, EIN. */
+  taxIdLabel?: string;
+  // Legacy aliases kept so saved data and backups from earlier versions keep loading
   defaultBagWeightKg?: number;
   lowBagsThreshold?: number;
 }
@@ -254,6 +256,8 @@ export interface SaleInvoice {
   balanceDue: number;
   paymentStatus: InvoiceStatus;
   isCredit: boolean;
+  /** Cost of one unit when it was sold, so profit on this sale never changes later. */
+  unitCostAtSale?: number;
   notes?: string;
   cancelledAt?: string;
   // Backward compatibility alias
@@ -280,6 +284,8 @@ export interface Expense {
   amount: number;
   description: string;
   paymentStatus: 'paid' | 'unpaid';
+  /** A cost of one batch. It counts in that batch's cost, not in operating expenses. */
+  batchId?: string;
 }
 
 export interface DashboardMetrics {

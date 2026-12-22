@@ -1,4 +1,5 @@
 import { useMoney } from '../../../hooks/useMoney';
+import { useTaxIdLabel } from '../../../hooks/useTaxIdLabel';
 import { openSheet } from '../../../navigation/sheets';
 import { theme, useColors } from '../../../theme';
 import React, { useState } from 'react';
@@ -30,6 +31,7 @@ export const InvoiceDetailModal: React.FC<InvoiceDetailModalProps> = ({
   onClose,
   invoiceId,
 }) => {
+  const taxId = useTaxIdLabel();
   const money = useMoney();
   const colors = useColors();
   const [downloading, setDownloading] = useState(false);
@@ -82,7 +84,7 @@ export const InvoiceDetailModal: React.FC<InvoiceDetailModalProps> = ({
       });
       setBannerAlert({
         title: 'Invoice Cancelled',
-        message: `Cancelled ${invoice.invoiceNumber}. Stock restored to warehouse and customer dues reversed.`,
+        message: `Cancelled ${invoice.invoiceNumber}. Stock is added back and the customer's pending amount is corrected.`,
         variant: 'warning',
       });
       setShowCancelConfirm(false);
@@ -177,7 +179,7 @@ export const InvoiceDetailModal: React.FC<InvoiceDetailModalProps> = ({
                 color="secondary"
                 style={{ marginTop: theme.spacing.xxs }}
               >
-                GSTIN: {invoice.customerGstin}
+                {taxId}: {invoice.customerGstin}
               </Typography>
             )}
           </Card>
@@ -240,7 +242,7 @@ export const InvoiceDetailModal: React.FC<InvoiceDetailModalProps> = ({
                   {invoice.productName}
                 </Typography>
                 <Typography variant="caption" color="muted">
-                  Unit: {invoice.outputUnit || 'bags'}
+                  Unit: {invoice.outputUnit || 'units'}
                 </Typography>
               </Box>
               <Typography
@@ -312,7 +314,7 @@ export const InvoiceDetailModal: React.FC<InvoiceDetailModalProps> = ({
 
               <Row justify="space-between">
                 <Typography variant="caption" color="secondary">
-                  Balance Outstanding:
+                  Balance pending:
                 </Typography>
                 <Typography
                   variant="caption"
@@ -354,7 +356,7 @@ export const InvoiceDetailModal: React.FC<InvoiceDetailModalProps> = ({
               />
               {invoice.balanceDue > 0 && (
                 <Button
-                  label="Receive Payment"
+                  label="Take payment"
                   variant="primary"
                   size="sm"
                   leftIcon="cash-outline"

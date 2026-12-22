@@ -36,19 +36,11 @@ export const TabBar: React.FC<TabBarProps> = ({ activeTab, onTabChange, tabs = d
   const insets = useSafeAreaInsets();
 
   return (
-    <View
-      style={[
-        styles.container,
-        {
-          paddingBottom: Math.max(insets.bottom, theme.spacing.xs),
-          height: theme.spacing.layout.bottomNavHeight + Math.max(insets.bottom, 0),
-        },
-      ]}
-    >
-      <View style={styles.tabsRow} accessibilityRole="tablist">
+    <View style={[styles.container, { paddingBottom: Math.max(insets.bottom, theme.spacing.sm) }]}>
+      {/* A floating pill: the active tab opens up to show its name, the others are icons. */}
+      <View style={styles.pill} accessibilityRole="tablist">
         {tabs.map((tab) => {
           const isActive = tab.id === activeTab;
-
           return (
             <Pressable
               key={tab.id}
@@ -56,12 +48,21 @@ export const TabBar: React.FC<TabBarProps> = ({ activeTab, onTabChange, tabs = d
                 tapSelection();
                 onTabChange(tab.id);
               }}
-              style={styles.tabButton}
+              style={({ pressed }) => [
+                styles.tab,
+                isActive && styles.tabActive,
+                pressed && !isActive && { opacity: 0.6 },
+              ]}
               accessibilityRole="tab"
               accessibilityLabel={tab.label}
               accessibilityState={{ selected: isActive }}
             >
-              <View style={styles.iconContainer}>
+              <View
+                style={[
+                  styles.iconBox,
+                  isActive && tab.badgeCount ? { marginRight: theme.spacing.sm } : null,
+                ]}
+              >
                 <Icon
                   name={isActive ? (tab.icon.replace('-outline', '') as typeof tab.icon) : tab.icon}
                   size={22}
@@ -75,17 +76,16 @@ export const TabBar: React.FC<TabBarProps> = ({ activeTab, onTabChange, tabs = d
                   </View>
                 )}
               </View>
-
-              <Typography
-                variant="bodySmall"
-                weight="regular"
-                style={{
-                  color: isActive ? colors.brand.primary : colors.text.muted,
-                  marginTop: theme.spacing.xxs,
-                }}
-              >
-                {tab.label}
-              </Typography>
+              {isActive ? (
+                <Typography
+                  variant="bodySmall"
+                  weight="semibold"
+                  numberOfLines={1}
+                  style={{ color: colors.brand.primary }}
+                >
+                  {tab.label}
+                </Typography>
+              ) : null}
             </Pressable>
           );
         })}
@@ -98,38 +98,46 @@ const createStyles = (colors: ColorTokens) =>
   StyleSheet.create({
     container: {
       backgroundColor: colors.background.canvas,
-      shadowColor: '#000',
-      shadowOffset: { width: 0, height: -1 },
-      shadowOpacity: colors.scheme === 'dark' ? 0.4 : 0.04,
-      shadowRadius: 8,
-      elevation: 8,
+      paddingHorizontal: theme.spacing.base,
+      paddingTop: theme.spacing.xs,
     },
-    tabsRow: {
+    pill: {
       flexDirection: 'row',
-      height: theme.spacing.layout.bottomNavHeight,
       alignItems: 'center',
-      justifyContent: 'space-around',
-      paddingHorizontal: theme.spacing.xs,
+      justifyContent: 'space-between',
+      height: 64,
+      padding: theme.spacing.xs,
+      borderRadius: theme.radii.full,
+      backgroundColor: colors.background.surface,
+      borderWidth: 1,
+      borderColor: colors.border.subtle,
+      ...theme.shadows.lg,
     },
-    tabButton: {
-      flex: 1,
-      height: 44,
+    tab: {
+      flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      position: 'relative',
-      gap: theme.spacing.xxs,
+      gap: theme.spacing.xs,
+      height: 52,
+      minWidth: 48,
+      paddingHorizontal: theme.spacing.sm,
+      borderRadius: theme.radii.full,
     },
-    iconContainer: {
+    tabActive: {
+      backgroundColor: colors.brand.wash,
+      paddingHorizontal: theme.spacing.md,
+    },
+    iconBox: {
       position: 'relative',
       alignItems: 'center',
       justifyContent: 'center',
-      width: 40,
+      width: 28,
       height: 24,
     },
     badge: {
       position: 'absolute',
-      top: -4,
-      right: -10,
+      top: -6,
+      right: -8,
       backgroundColor: colors.accent.error,
       minWidth: 16,
       alignItems: 'center',
@@ -139,15 +147,6 @@ const createStyles = (colors: ColorTokens) =>
     },
     badgeText: {
       fontSize: theme.typography.fontSizes.xxs,
-    },
-    activeIndicator: {
-      position: 'absolute',
-      top: 0,
-      width: 28,
-      height: 3,
-      borderBottomLeftRadius: 2,
-      borderBottomRightRadius: 2,
-      backgroundColor: colors.brand.primary,
     },
   });
 

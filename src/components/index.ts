@@ -18,6 +18,9 @@ export * from './composite/ConfirmDialog';
 export * from './composite/EmptyState';
 export * from './composite/LoadingState';
 export * from './composite/TabBar';
+export * from './composite/ActionCard';
+export * from './composite/HeroCard';
+export * from './composite/ErrorState';
 export * from './composite/FeedbackBanner';
 export * from './composite/ScreenContainer';
 

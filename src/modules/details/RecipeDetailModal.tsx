@@ -13,7 +13,7 @@ import {
   Badge,
   Box,
   Button,
-  InsetStats,
+  HeroSummary,
   Modal,
   ProgressBar,
   Row,
@@ -167,10 +167,12 @@ export const RecipeDetailModal: React.FC<RecipeDetailModalProps> = ({
           )}
         </Row>
 
-        <InsetStats
+        <HeroSummary
+          label="Cost of one round"
+          value={money(batchCost)}
           stats={[
-            { label: 'Estimated cost of one mix', value: money(batchCost) },
             { label: 'Cost per pack', value: units > 0 ? money(batchCost / units) : 'Not set' },
+            { label: 'Materials', value: String(setup.recipeItems.length) },
           ]}
         />
         <Typography variant="bodySmall" color="secondary">

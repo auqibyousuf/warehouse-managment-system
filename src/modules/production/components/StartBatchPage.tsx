@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNumber } from '../../../hooks/useMoney';
 import { useColors } from '../../../theme';
 import { openSheet } from '../../../navigation/sheets';
 import {
@@ -46,6 +47,7 @@ export const StartBatchPage: React.FC<StartBatchPageProps> = ({
   preselectedSetupId,
   rerunBatchId,
 }) => {
+  const num = useNumber();
   const colors = useColors();
   const { data: setups = [] } = useProductionSetups();
   const { data: ingredients = [] } = useIngredients();
@@ -74,7 +76,7 @@ export const StartBatchPage: React.FC<StartBatchPageProps> = ({
   const rate = setup?.outputPerHour ?? 0;
   const [hoursText, setHoursText] = useState<string | null>(null);
   const [outText, setOutText] = useState<string | null>(null);
-  // Run again: copy the earlier batch's recipe, amounts, hours and output once (state set during render).
+  // Repeat batch: copy the earlier batch's recipe, amounts, hours and output once (state set during render).
   const rerun = rerunBatchId ? batches.find((b) => b.id === rerunBatchId) : undefined;
   const [seededRerun, setSeededRerun] = useState<string | null>(null);
   if (rerun && seededRerun !== rerun.id) {
@@ -96,7 +98,7 @@ export const StartBatchPage: React.FC<StartBatchPageProps> = ({
   const rerunRecipe = rerun ? setups.find((x) => x.id === rerun.setupId) : undefined;
   const rerunBlocked = !!rerun && rerunRecipe?.status !== 'active';
   const outUnit = setup?.outputUnit || 'packs';
-  // Output is for the whole batch, however many mixer loads it takes: never multiplied by loads.
+  // Output is for the whole batch, however many cycles it takes: never multiplied by loads.
   const usual = expectedUnits;
   const expected =
     outText !== null
@@ -171,7 +173,7 @@ export const StartBatchPage: React.FC<StartBatchPageProps> = ({
       });
       setBannerAlert({
         title: 'Batch running',
-        message: `${setup.name} is in the mixer. Complete it from Batches once you know the output.`,
+        message: `${setup.name} is running. Complete it from Batches once you know the output.`,
         variant: 'success',
       });
       onClose();
@@ -206,8 +208,8 @@ export const StartBatchPage: React.FC<StartBatchPageProps> = ({
     <FlowPage title="Start Batch" onClose={onClose}>
       <FlowHeaderCard
         icon="flask-outline"
-        title="Start New Batch Run"
-        description="Load the mixer now. You enter the output when it finishes."
+        title="New batch Run"
+        description="Start the run now. You enter the output when it finishes."
         chip="Production"
       />
 
@@ -259,8 +261,8 @@ export const StartBatchPage: React.FC<StartBatchPageProps> = ({
       {setup && (
         <>
           <FlowSection
-            label="Mixer loads"
-            hint="Ingredient amounts below are per mix. Output is for the whole batch."
+            label="Rounds"
+            hint="Ingredient amounts below are per round. Output is for the whole batch."
           >
             <QuantityStepper
               value={loads}
@@ -268,7 +270,7 @@ export const StartBatchPage: React.FC<StartBatchPageProps> = ({
                 setLoads(v);
                 setOverrides({});
               }}
-              unit={loads === 1 ? 'mix' : 'mixes'}
+              unit={loads === 1 ? 'round' : 'rounds'}
               min={1}
             />
           </FlowSection>
@@ -349,7 +351,7 @@ export const StartBatchPage: React.FC<StartBatchPageProps> = ({
                           ? r.available - r.required <= (r.ing?.minThreshold ?? 0)
                             ? 'Just enough'
                             : 'Ready'
-                          : `Short ${(r.required - r.available).toLocaleString('en-IN')}`
+                          : `Short ${num(r.required - r.available)}`
                       }
                       variant={r.ok ? 'success' : 'danger'}
                       size="sm"
@@ -362,10 +364,10 @@ export const StartBatchPage: React.FC<StartBatchPageProps> = ({
                   />
                   <Row justify="space-between">
                     <Typography variant="caption" color="muted">
-                      Needs {r.required.toLocaleString('en-IN')} {r.ri.unit}
+                      Needs {num(r.required)} {r.ri.unit}
                     </Typography>
                     <Typography variant="caption" color="muted">
-                      Have {r.available.toLocaleString('en-IN')} {r.ri.unit}
+                      Have {num(r.available)} {r.ri.unit}
                     </Typography>
                   </Row>
                   {adjusting && (
@@ -394,7 +396,9 @@ export const StartBatchPage: React.FC<StartBatchPageProps> = ({
               baseUnit={setup?.baseUnit || 'kg'}
               price={price}
               estimate
-              onAddPrice={() => openSheet('set_price', { productId: product?.id ?? setup?.productId })}
+              onAddPrice={() =>
+                openSheet('set_price', { productId: product?.id ?? setup?.productId })
+              }
             />
           </FlowSection>
 

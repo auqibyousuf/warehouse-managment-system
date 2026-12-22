@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { useTaxIdLabel } from '../../../hooks/useTaxIdLabel';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
@@ -22,6 +23,7 @@ export interface CompanyProfilePageProps {
 }
 
 export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({ onClose }) => {
+  const taxId = useTaxIdLabel();
   const { data: settings } = useFactorySettings();
   const updateSettingsMutation = useUpdateFactorySettings();
   const setBannerAlert = useAppStore((s) => s.setBannerAlert);
@@ -49,6 +51,7 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({ onClose 
       defaultBaseUnit: 'kg',
       defaultUnitSize: '1',
       lowUnitsThreshold: '0',
+      taxIdLabel: 'Tax ID',
     },
   });
 
@@ -73,6 +76,7 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({ onClose 
         defaultBaseUnit: settings.defaultBaseUnit || 'kg',
         defaultUnitSize: String(settings.defaultUnitSize ?? 1),
         lowUnitsThreshold: String(settings.lowUnitsThreshold ?? 0),
+        taxIdLabel: settings.taxIdLabel || 'Tax ID',
       });
     }
   }, [settings, reset]);
@@ -95,6 +99,7 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({ onClose 
         defaultBaseUnit: data.defaultBaseUnit,
         defaultUnitSize: Number(data.defaultUnitSize),
         lowUnitsThreshold: Number(data.lowUnitsThreshold),
+        taxIdLabel: data.taxIdLabel?.trim() || 'Tax ID',
       });
 
       setBannerAlert({
@@ -128,7 +133,7 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({ onClose 
           name="factoryName"
           render={({ field: { onChange, value } }) => (
             <TextInput
-              label="Business / Factory Name"
+              label="Business name"
               placeholder="Your business name"
               value={value}
               onChangeText={onChange}
@@ -156,7 +161,7 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({ onClose 
           name="address"
           render={({ field: { onChange, value } }) => (
             <TextInput
-              label="Factory / Registered Office Address"
+              label="Business address"
               placeholder="Full address with pin code"
               value={value}
               onChangeText={onChange}
@@ -172,7 +177,7 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({ onClose 
           name="gstin"
           render={({ field: { onChange, value } }) => (
             <TextInput
-              label="GSTIN / Business Tax Identification"
+              label={`Your ${taxId}`}
               placeholder="e.g. 27AABCB1234F1Z5"
               value={value}
               onChangeText={onChange}
@@ -271,6 +276,7 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({ onClose 
             ['defaultUnitName', 'Default Product Unit', 'e.g. bags, bottles, drums', 'default'],
             ['defaultBaseUnit', 'Default Measure', 'e.g. kg, L', 'default'],
             ['defaultUnitSize', 'Default Pack Size', 'e.g. 20', 'numeric'],
+            ['taxIdLabel', 'Tax number name', 'e.g. GST, VAT, EIN', 'default'],
             ['lowUnitsThreshold', 'Low Stock Alert (finished goods)', 'e.g. 50', 'numeric'],
           ] as const
         ).map(([name, label, placeholder, keyboard]) => (

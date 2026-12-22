@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNumber } from '../../../hooks/useMoney';
 import { useColors } from '../../../theme';
 import { useIngredients, useRecordUsage } from '../../../hooks/api/useInventory';
 import { useAppStore } from '../../../stores/useAppStore';
@@ -51,6 +52,7 @@ export const UseStockPage: React.FC<UseStockPageProps> = ({
   itemId: initialItem,
   kind,
 }) => {
+  const num = useNumber();
   const colors = useColors();
   const { data: ingredients = [] } = useIngredients();
   const recordUsage = useRecordUsage();
@@ -84,7 +86,7 @@ export const UseStockPage: React.FC<UseStockPageProps> = ({
       });
       setBannerAlert({
         title: picked.kind === 'waste' ? 'Waste recorded' : 'Stock used',
-        message: `${quantity} ${item.unit} of ${item.name} taken out. ${remaining.toLocaleString('en-IN')} ${item.unit} left.`,
+        message: `${quantity} ${item.unit} of ${item.name} taken out. ${num(remaining)} ${item.unit} left.`,
         variant: 'warning',
       });
       onClose();
@@ -98,9 +100,9 @@ export const UseStockPage: React.FC<UseStockPageProps> = ({
       <FlowHeaderCard
         icon="log-out-outline"
         tone="warning"
-        title="Use / Deduct Stock"
-        description="Record consumed material, machine feed, or spoilage write-offs"
-        chip="Discharge"
+        title="Use stock"
+        description="Record material used in production, or written off as spoilage"
+        chip="Used"
       />
 
       <FlowSection
@@ -119,7 +121,7 @@ export const UseStockPage: React.FC<UseStockPageProps> = ({
             subtitle="Current on-hand"
             right={
               <Typography variant="dataLarge" color="primary" tabular>
-                {onHand.toLocaleString('en-IN')} {item.unit}
+                {num(onHand)} {item.unit}
               </Typography>
             }
           />
@@ -142,7 +144,7 @@ export const UseStockPage: React.FC<UseStockPageProps> = ({
         )}
       </FlowSection>
 
-      <FlowSection label="Reason for deduction" hint="Required">
+      <FlowSection label="Why are you using it" hint="Required">
         <OptionGrid
           tone="warning"
           options={REASONS}
@@ -154,7 +156,7 @@ export const UseStockPage: React.FC<UseStockPageProps> = ({
         />
       </FlowSection>
 
-      <FlowSection label="Quantity discharged" hint={item ? `Unit: ${item.unit}` : undefined}>
+      <FlowSection label="Quantity used" hint={item ? `Unit: ${item.unit}` : undefined}>
         <QuantityStepper
           tone="warning"
           value={quantity}
@@ -198,7 +200,7 @@ export const UseStockPage: React.FC<UseStockPageProps> = ({
                   Remaining balance
                 </Typography>
                 <Typography variant="dataLarge" color={over ? 'error' : 'primary'} tabular>
-                  {remaining.toLocaleString('en-IN')} {item.unit}
+                  {num(remaining)} {item.unit}
                 </Typography>
               </Box>
               {quantity > 0 && low && !over && (
@@ -217,10 +219,10 @@ export const UseStockPage: React.FC<UseStockPageProps> = ({
 
       <FlowSection label="Note" hint="Optional">
         <TextInput
-          label="Shift memo / mixer station"
+          label="Note"
           value={memo}
           onChangeText={setMemo}
-          placeholder="e.g. used for afternoon mixer cycle"
+          placeholder="e.g. used for the afternoon shift"
         />
       </FlowSection>
 
@@ -230,15 +232,14 @@ export const UseStockPage: React.FC<UseStockPageProps> = ({
             <IconTile icon="notifications-outline" tone="warning" size={32} />
             <Box flex={1}>
               <Typography variant="title" color="warning">
-                Reorder threshold reached
+                Stock is getting low
               </Typography>
               <Typography variant="bodySmall" color="secondary">
-                {remaining.toLocaleString('en-IN')} {item.unit} left after this, below the safety
-                minimum of {item.minThreshold.toLocaleString('en-IN')} {item.unit}. It will show as
-                a low-stock alert on Home.
+                {num(remaining)} {item.unit} left after this, below the safety minimum of{' '}
+                {num(item.minThreshold)} {item.unit}. It will show as a low-stock alert on Home.
               </Typography>
               <Button
-                label="Reorder after saving"
+                label="Buy more after saving"
                 variant="ghost"
                 size="sm"
                 onPress={async () => {
@@ -259,11 +260,7 @@ export const UseStockPage: React.FC<UseStockPageProps> = ({
 
       <Stack gap="xs">
         <Button
-          label={
-            item && quantity > 0
-              ? `Confirm Deduction (${quantity} ${item.unit})`
-              : 'Confirm Deduction'
-          }
+          label={item && quantity > 0 ? `Save (${quantity} ${item.unit})` : 'Save'}
           variant="warning"
           size="lg"
           leftIcon="checkmark-circle-outline"

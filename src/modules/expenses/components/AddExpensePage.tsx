@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { EXPENSE_CATEGORIES } from '../../../constants/expenseCategories';
+import { useProductionBatches } from '../../../hooks/api/useProduction';
 import { useMoney, useCurrencySymbol } from '../../../hooks/useMoney';
 import { useCreateExpense } from '../../../hooks/api/useExpenses';
 import { useAppStore } from '../../../stores/useAppStore';
@@ -17,29 +19,15 @@ import {
 
 export interface AddExpensePageProps {
   onClose: () => void;
+  /** Pre-attach the cost to this batch. */
+  batchId?: string | null;
 }
 
-const CATEGORIES: {
-  value: ExpenseCategory;
-  label: string;
-  icon:
-    | 'flash-outline'
-    | 'people-outline'
-    | 'car-outline'
-    | 'construct-outline'
-    | 'archive-outline'
-    | 'ellipsis-horizontal-circle-outline';
-}[] = [
-  { value: 'electricity', label: 'Electricity', icon: 'flash-outline' },
-  { value: 'labour', label: 'Labour / Wages', icon: 'people-outline' },
-  { value: 'transport', label: 'Transport / Diesel', icon: 'car-outline' },
-  { value: 'maintenance', label: 'Repairs', icon: 'construct-outline' },
-  { value: 'packaging', label: 'Packaging', icon: 'archive-outline' },
-  { value: 'other', label: 'Other', icon: 'ellipsis-horizontal-circle-outline' },
-];
-
 /** Add Expense: log an operating cost so it counts in profit. */
-export const AddExpensePage: React.FC<AddExpensePageProps> = ({ onClose }) => {
+export const AddExpensePage: React.FC<AddExpensePageProps> = ({ onClose, batchId }) => {
+  const { data: batches = [] } = useProductionBatches();
+  const [attachedTo, setAttachedTo] = useState<string>(batchId ?? '');
+  const attachable = batches.filter((b) => b.status !== 'reversed').slice(0, 8);
   const money = useMoney();
   const symbol = useCurrencySymbol();
   const create = useCreateExpense();
@@ -64,6 +52,7 @@ export const AddExpensePage: React.FC<AddExpensePageProps> = ({ onClose }) => {
         description: description.trim(),
         date: new Date().toISOString().split('T')[0],
         paymentStatus: status,
+        batchId: attachedTo || undefined,
       });
       setBannerAlert({
         title: 'Expense recorded',
@@ -89,7 +78,7 @@ export const AddExpensePage: React.FC<AddExpensePageProps> = ({ onClose }) => {
       <FlowSection label="Category" hint="Required">
         <OptionGrid
           tone="warning"
-          options={CATEGORIES}
+          options={EXPENSE_CATEGORIES}
           selected={category}
           onSelect={(v) => {
             setCategory(v);
@@ -119,6 +108,27 @@ export const AddExpensePage: React.FC<AddExpensePageProps> = ({ onClose }) => {
           variant="segmented"
         />
       </FlowSection>
+
+      {attachable.length > 0 && (
+        <FlowSection label="Cost of a batch?" hint="Optional">
+          <ChipPicker
+            options={[
+              { value: '', label: 'No, general expense' },
+              ...attachable.map((b) => ({
+                value: b.id,
+                label: `${b.batchNumber} · ${b.productName}`,
+              })),
+            ]}
+            selected={attachedTo}
+            onSelect={(v) => setAttachedTo(String(v))}
+          />
+          <Typography variant="bodySmall" color="secondary">
+            {attachedTo
+              ? "This cost becomes part of that batch's cost, so the batch's profit and the cost per pack include it. It is not counted again as an operating expense."
+              : 'A general expense counts against overall profit. Attach it to a batch when it was spent on that run.'}
+          </Typography>
+        </FlowSection>
+      )}
 
       <FlowSection label="Details">
         <TextInput

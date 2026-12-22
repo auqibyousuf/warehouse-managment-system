@@ -75,7 +75,7 @@ export const SetSellingPricePage: React.FC<SetSellingPricePageProps> = ({ onClos
         icon="pricetag-outline"
         title={product.name}
         description="Used for sales value, value added and gain on every batch of this item"
-        chip="Production item"
+        chip="Finished product"
       />
 
       <FlowSection label={`Price per ${unit}`}>

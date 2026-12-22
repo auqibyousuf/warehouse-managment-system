@@ -3,6 +3,11 @@
  * Comprehensive aggregation metrics, period filtering, and authoritative profit estimations.
  */
 
+import {
+  costOfGoodsSold as cogsFor,
+  operatingExpenses as operatingExpensesFor,
+  productionCost as batchProductionCost,
+} from '../../utils/costing';
 import { getDB } from './mockDatabase';
 import { simulateNetwork } from './apiClient';
 import { DashboardMetrics, FactorySettings } from '../../types';
@@ -44,16 +49,8 @@ export const dashboardService = {
         (acc, b) => acc + (b.actualFinishedQuantity || b.actualFinishedWeightKg || 0),
         0,
       );
-      const productionCost = periodBatches.reduce((acc, b) => acc + b.directBatchCost, 0);
+      const productionCost = batchProductionCost(periodBatches, db.expenses);
       const totalBatches = periodBatches.length;
-
-      // Average production cost per unit
-      const avgCostPerUnit =
-        totalUnitsProduced > 0
-          ? productionCost / totalUnitsProduced
-          : db.batches.length > 0
-            ? db.batches[0].directCostPerUnit || db.batches[0].directCostPerBag || 0
-            : 0;
 
       // 2. Sales metrics
       const periodInvoices = db.invoices.filter(
@@ -90,17 +87,17 @@ export const dashboardService = {
       const lowStockCount = lowIngredientsCount + lowProductsCount;
 
       // 5. Financial & Profit Reporting (PRD Section 3.4 & 5.4)
-      // Cost of Goods Sold = units actually sold * unit cost
-      const costOfGoodsSold = Math.round(totalUnitsSold * avgCostPerUnit);
+      // Cost of Goods Sold = units sold x the cost of one unit, locked in when the invoice was made
+      const costOfGoodsSold = Math.round(cogsFor(periodInvoices, db.batches, db.expenses));
 
       // Operating Expenses
       const periodExpenses = db.expenses.filter((e) => isDateInPeriod(e.date));
-      const operatingExpenses = periodExpenses.reduce((acc, e) => acc + e.amount, 0);
+      const operatingExpenses = operatingExpensesFor(periodExpenses, db.batches);
 
       // Estimated Operating Profit = Sales Revenue - Cost of Goods Sold - Operating Expenses
       const estimatedOperatingProfit = salesRevenue - costOfGoodsSold - operatingExpenses;
 
-      const defaultUnit = db.settings.defaultUnitName || 'bags';
+      const defaultUnit = db.settings.defaultUnitName || 'units';
       const baseUnit = db.settings.defaultBaseUnit || 'kg';
 
       return {

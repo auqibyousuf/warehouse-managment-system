@@ -1,5 +1,5 @@
 import React from 'react';
-import { useMoney } from '../../../hooks/useMoney';
+import { useMoney, useNumber } from '../../../hooks/useMoney';
 import { BatchBreakdown } from '../../../utils/batchEstimates';
 import { Badge, Button, Divider, Row, Stack, Typography } from '../../../components';
 
@@ -13,9 +13,11 @@ export interface BatchBreakdownViewProps {
   estimate?: boolean;
   /** Opens the selling price page for this item; shown only while no price is set. */
   onAddPrice?: () => void;
+  /** Opens the add-expense page attached to this batch. */
+  onAddCost?: () => void;
 }
 
-/** Total production, where the cost goes, what the batch added and what is gained. */
+/** Total made, where the cost goes, what the batch added and what is gained. */
 export const BatchBreakdownView: React.FC<BatchBreakdownViewProps> = ({
   breakdown: b,
   outputUnit,
@@ -23,7 +25,9 @@ export const BatchBreakdownView: React.FC<BatchBreakdownViewProps> = ({
   price,
   estimate,
   onAddPrice,
+  onAddCost,
 }) => {
+  const num = useNumber();
   const money = useMoney();
   const row = (
     label: string,
@@ -51,12 +55,12 @@ export const BatchBreakdownView: React.FC<BatchBreakdownViewProps> = ({
   return (
     <Stack gap="sm">
       <Typography variant="label" color="muted">
-        {estimate ? 'Expected production' : 'Total production'}
+        {estimate ? 'You will make' : 'Total made'}
       </Typography>
       {b.units > 0 ? (
         row(
-          `${b.units.toLocaleString('en-IN')} ${outputUnit}`,
-          b.totalQuantity > 0 ? `${b.totalQuantity.toLocaleString('en-IN')} ${baseUnit}` : '',
+          `${num(b.units)} ${outputUnit}`,
+          b.totalQuantity > 0 ? `${num(b.totalQuantity)} ${baseUnit}` : '',
           { strong: true },
         )
       ) : (
@@ -86,7 +90,19 @@ export const BatchBreakdownView: React.FC<BatchBreakdownViewProps> = ({
       ))}
       {row('Materials', money(b.materialsCost))}
       {b.packagingCost > 0 && row('Packaging', money(b.packagingCost))}
+      {b.otherCosts.map((c, i) => (
+        <React.Fragment key={`${c.label}-${i}`}>{row(c.label, money(c.amount))}</React.Fragment>
+      ))}
       {row('Total cost', money(b.totalCost), { strong: true })}
+      {onAddCost && (
+        <Button
+          label="Add a cost to this batch"
+          variant="ghost"
+          size="sm"
+          leftIcon="add"
+          onPress={onAddCost}
+        />
+      )}
       {b.units > 0 && (
         <Row gap="xs" wrap>
           <Badge label={`${money(b.costPerUnit)} / ${outputUnit}`} variant="neutral" size="sm" />
@@ -102,33 +118,33 @@ export const BatchBreakdownView: React.FC<BatchBreakdownViewProps> = ({
 
       <Divider variant="subtle" spacing="xs" />
       <Typography variant="label" color="muted">
-        What you gain
+        Your profit
       </Typography>
       {b.sales ? (
         <>
           {row(`Sales value at ${money(price)} each`, money(b.sales.salesValue))}
-          {row('Value added (sales − materials)', money(b.sales.valueAdded))}
-          {row('Gain (sales − total cost)', money(b.sales.gain), {
+          {row('Extra earned over materials', money(b.sales.valueAdded))}
+          {row('Profit (sales − total cost)', money(b.sales.gain), {
             strong: true,
             color: b.sales.gain >= 0 ? 'success' : 'error',
           })}
           <Row gap="xs" wrap>
             <Badge label={`${b.sales.marginPct}% margin`} variant="neutral" size="sm" />
             <Badge
-              label={`${money(b.sales.gainPerUnit)} gain / ${outputUnit}`}
+              label={`${money(b.sales.gainPerUnit)} profit / ${outputUnit}`}
               variant="neutral"
               size="sm"
             />
             {b.sales.gainPerBaseUnit > 0 && (
               <Badge
-                label={`${money(b.sales.gainPerBaseUnit)} gain / ${baseUnit}`}
+                label={`${money(b.sales.gainPerBaseUnit)} profit / ${baseUnit}`}
                 variant="neutral"
                 size="sm"
               />
             )}
           </Row>
           <Typography variant="caption" color="muted">
-            Before labour, power and other expenses, which are recorded under Expenses.
+            Rent, salaries and other running costs are not included. Add them under Expenses.
           </Typography>
           {onAddPrice && (
             <Row justify="flex-end">
@@ -146,10 +162,10 @@ export const BatchBreakdownView: React.FC<BatchBreakdownViewProps> = ({
         <Stack gap="xs">
           <Typography variant="bodySmall" color="secondary">
             {price > 0
-              ? `Selling price is ${money(price)} per ${outputUnit}. Enter the output above to see value added and gain.`
+              ? `Selling price is ${money(price)} per ${outputUnit}. Enter the output above to see your profit.`
               : b.units > 0
-                ? 'This item has no selling price yet, so value added and gain cannot be shown.'
-                : 'Enter the output above to see value added and gain.'}
+                ? 'Set a selling price to see your profit.'
+                : 'Enter the output above to see your profit.'}
           </Typography>
           {onAddPrice && !(price > 0) && (
             <Button

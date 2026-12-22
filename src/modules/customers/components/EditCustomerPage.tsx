@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTaxIdLabel } from '../../../hooks/useTaxIdLabel';
 import { useCustomers, useUpdateCustomer } from '../../../hooks/api/useCustomers';
 import { useAppStore } from '../../../stores/useAppStore';
 import {
@@ -17,6 +18,7 @@ export interface EditCustomerPageProps {
 }
 
 export const EditCustomerPage: React.FC<EditCustomerPageProps> = ({ onClose, customerId }) => {
+  const taxId = useTaxIdLabel();
   const { data: customers = [] } = useCustomers();
   const updateMutation = useUpdateCustomer();
   const setBannerAlert = useAppStore((s) => s.setBannerAlert);
@@ -98,7 +100,7 @@ export const EditCustomerPage: React.FC<EditCustomerPageProps> = ({ onClose, cus
           keyboardType="numeric"
         />
         <TextInput
-          label="GSTIN"
+          label={taxId}
           value={gstin}
           onChangeText={setGstin}
           autoCapitalize="characters"
