@@ -18,6 +18,7 @@ import {
   Expense,
 } from '../../types';
 import { createDeviceSnapshotStore } from '../storage/deviceStore';
+import { DEFAULT_CURRENCY_SYMBOL } from '../../utils/money';
 import { DB_SCHEMA_VERSION } from '../storage/schemaVersion';
 
 export interface DatabaseState {
@@ -49,7 +50,7 @@ export const defaultSettings: FactorySettings = {
   accountNumber: '',
   ifscCode: '',
   termsAndConditions: '',
-  currencySymbol: '$',
+  currencySymbol: DEFAULT_CURRENCY_SYMBOL,
   defaultUnitName: 'units',
   defaultUnitSize: 1,
   defaultBaseUnit: 'kg',
@@ -109,6 +110,15 @@ let db: DatabaseState = saved ? { ...emptyState(), ...saved } : emptyState();
 export const persistDB = (): void => snapshots.scheduleSave(() => db);
 
 export const getDB = (): DatabaseState => db;
+
+/** Remember that a backup was just saved. */
+export const markBackupDone = (): void => {
+  db.settings.lastBackupAt = new Date().toISOString();
+  snapshots.saveNow(db);
+};
+
+/** Write now instead of waiting for the short delay, e.g. when the app goes to the background. */
+export const flushDB = (): void => snapshots.saveNow(db);
 
 /** Back to the starting state (also overwrites what is saved on the device). */
 export const resetDB = (): void => {

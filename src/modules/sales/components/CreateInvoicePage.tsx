@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { todayKey } from '../../../utils/dates';
 import { useColors } from '../../../theme';
 import { useMoney, useCurrencySymbol, useNumber } from '../../../hooks/useMoney';
 import { openSheet } from '../../../navigation/sheets';
@@ -111,7 +112,7 @@ export const CreateInvoicePage: React.FC<CreateInvoicePageProps> = ({ onClose })
         amountPaidNow: paid,
         paymentMethod: method,
         paymentTermDays: Number(terms),
-        date: new Date().toISOString().split('T')[0],
+        date: todayKey(),
         notes: notes.trim(),
       });
       setBannerAlert({

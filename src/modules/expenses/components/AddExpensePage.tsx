@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { todayKey } from '../../../utils/dates';
 import { EXPENSE_CATEGORIES } from '../../../constants/expenseCategories';
 import { useProductionBatches } from '../../../hooks/api/useProduction';
 import { useMoney, useCurrencySymbol } from '../../../hooks/useMoney';
@@ -50,7 +51,7 @@ export const AddExpensePage: React.FC<AddExpensePageProps> = ({ onClose, batchId
         category,
         amount: value,
         description: description.trim(),
-        date: new Date().toISOString().split('T')[0],
+        date: todayKey(),
         paymentStatus: status,
         batchId: attachedTo || undefined,
       });

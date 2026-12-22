@@ -62,6 +62,8 @@ export interface FactorySettings {
   lowUnitsThreshold: number;
   /** What the business calls its tax number, e.g. GST, VAT, EIN. */
   taxIdLabel?: string;
+  /** When a backup file was last saved (ISO). Used to remind the owner to save one. */
+  lastBackupAt?: string;
   // Legacy aliases kept so saved data and backups from earlier versions keep loading
   defaultBagWeightKg?: number;
   lowBagsThreshold?: number;

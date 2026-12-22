@@ -1,9 +1,10 @@
 import { Platform } from 'react-native';
+import { todayKey } from './dates';
 import * as Sharing from 'expo-sharing';
 import * as DocumentPicker from 'expo-document-picker';
 import { File, Paths } from 'expo-file-system';
 
-const fileName = () => `batchiq-backup-${new Date().toISOString().split('T')[0]}.json`;
+const fileName = () => `batchiq-backup-${todayKey()}.json`;
 
 /** Hand the backup to the user: a download on web, the share sheet on a phone. */
 export const saveBackupFile = async (json: string): Promise<void> => {

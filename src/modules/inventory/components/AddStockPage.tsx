@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { todayKey } from '../../../utils/dates';
 import { theme, useColors } from '../../../theme';
 import { useMoney, useCurrencySymbol, useNumber } from '../../../hooks/useMoney';
 import { useIngredients, useSuppliers, useRecordPurchase } from '../../../hooks/api/useInventory';
@@ -27,12 +28,12 @@ export interface AddStockPageProps {
   preselectedItemId?: string | null;
 }
 
-const today = () => new Date().toISOString().split('T')[0];
+const today = () => todayKey();
 
 /** Step size that feels right for the current stock scale (1, 10 or 100). */
 const stepFor = (stock: number) => (stock >= 1000 ? 100 : stock >= 100 ? 10 : 1);
 
-/** Add Stock: record a delivery against a supplier. Full-page flow from the Stitch Lite design. */
+/** Add Stock: record a delivery, from a supplier or bought for cash. Full-page flow from the Stitch Lite design. */
 export const AddStockPage: React.FC<AddStockPageProps> = ({ onClose, preselectedItemId }) => {
   const num = useNumber();
   const money = useMoney();
@@ -53,12 +54,14 @@ export const AddStockPage: React.FC<AddStockPageProps> = ({ onClose, preselected
   const [picking, setPicking] = useState(!preselectedItemId);
   const [newSupplier, setNewSupplier] = useState(false);
   const [newMaterial, setNewMaterial] = useState(false);
+  const [cashBuy, setCashBuy] = useState(false);
   const [error, setError] = useState('');
 
   const item = ingredients.find((i) => i.id === itemId);
-  const supplier =
-    suppliers.find((s) => s.id === supplierId) ??
-    (suppliers.length === 1 ? suppliers[0] : undefined);
+  const supplier = cashBuy
+    ? undefined
+    : (suppliers.find((s) => s.id === supplierId) ??
+      (suppliers.length === 1 ? suppliers[0] : undefined));
   const price = unitPrice !== null ? Number(unitPrice) : (item?.unitCost ?? 0);
   const paid = Number(amountPaid) || 0;
   const total = quantity * price;
@@ -70,14 +73,13 @@ export const AddStockPage: React.FC<AddStockPageProps> = ({ onClose, preselected
 
   const submit = async () => {
     if (!item) return setError('Choose the material you received');
-    if (!supplier) return setError('Choose the supplier');
     if (!(quantity > 0)) return setError('Enter the quantity received');
     if (!(price > 0)) return setError('Enter the unit cost');
     if (paid < 0 || paid > total)
       return setError('Amount paid must be between 0 and the bill total');
     try {
       await recordPurchase.mutateAsync({
-        supplierId: supplier.id,
+        supplierId: supplier?.id,
         itemId: item.id,
         quantity,
         unitPrice: price,
@@ -201,19 +203,22 @@ export const AddStockPage: React.FC<AddStockPageProps> = ({ onClose, preselected
         <Typography variant="bodySmall" color="secondary">
           Supplier
         </Typography>
-        {suppliers.length === 0 ? (
-          <Typography variant="bodySmall" color="warning">
-            Add a supplier first, then record the delivery.
+        <ChipPicker
+          options={[
+            { value: '', label: 'No supplier (cash)' },
+            ...suppliers.map((s) => ({ value: s.id, label: s.name })),
+          ]}
+          selected={supplier?.id ?? ''}
+          onSelect={(value) => {
+            setCashBuy(value === '');
+            setSupplierId(String(value));
+            setError('');
+          }}
+        />
+        {!supplier && (
+          <Typography variant="bodySmall" color="secondary">
+            A cash purchase must be paid in full. Pick a supplier to keep an unpaid amount.
           </Typography>
-        ) : (
-          <ChipPicker
-            options={suppliers.map((s) => ({ value: s.id, label: s.name }))}
-            selected={supplier?.id ?? ''}
-            onSelect={(value) => {
-              setSupplierId(String(value));
-              setError('');
-            }}
-          />
         )}
         <Row gap="md" align="flex-start">
           <Box flex={1}>

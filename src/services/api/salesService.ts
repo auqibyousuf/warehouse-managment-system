@@ -3,7 +3,9 @@
  * Invoicing, cash/credit sales, payment allocations, and customer ledger management.
  */
 
+import { roundMoney } from '../../utils/money';
 import { productUnitCost } from '../../utils/costing';
+import { todayKey } from '../../utils/dates';
 import { getDB } from './mockDatabase';
 import { simulateNetwork, generateId, nextDocumentNumber } from './apiClient';
 import { SaleInvoice, CustomerPayment, InvoiceStatus } from '../../types';
@@ -83,11 +85,11 @@ export const salesService = {
         );
       }
 
-      const subtotal = qty * input.unitPrice;
+      const subtotal = roundMoney(qty * input.unitPrice);
       const discount = input.discount || 0;
-      const totalAmount = Math.max(0, subtotal - discount);
-      const amountPaid = Math.min(totalAmount, input.amountPaidNow || 0);
-      const balanceDue = totalAmount - amountPaid;
+      const totalAmount = roundMoney(Math.max(0, subtotal - discount));
+      const amountPaid = roundMoney(Math.min(totalAmount, input.amountPaidNow || 0));
+      const balanceDue = roundMoney(totalAmount - amountPaid);
       const isCredit = balanceDue > 0;
 
       let paymentStatus: InvoiceStatus = 'unpaid';
@@ -106,9 +108,9 @@ export const salesService = {
       }
 
       // Update customer ledger
-      customer.totalPurchases += totalAmount;
-      customer.totalPaid += amountPaid;
-      customer.outstandingBalance += balanceDue;
+      customer.totalPurchases = roundMoney(customer.totalPurchases + totalAmount);
+      customer.totalPaid = roundMoney(customer.totalPaid + amountPaid);
+      customer.outstandingBalance = roundMoney(customer.outstandingBalance + balanceDue);
 
       const invoiceId = generateId('inv');
       const invoiceNumber = nextDocumentNumber(
@@ -192,16 +194,18 @@ export const salesService = {
       if (input.invoiceId) {
         const invoice = db.invoices.find((i) => i.id === input.invoiceId);
         if (invoice) {
-          invoice.amountPaid += input.amount;
-          invoice.balanceDue = Math.max(0, invoice.totalAmount - invoice.amountPaid);
+          invoice.amountPaid = roundMoney(invoice.amountPaid + input.amount);
+          invoice.balanceDue = roundMoney(Math.max(0, invoice.totalAmount - invoice.amountPaid));
           invoice.paymentStatus =
             invoice.balanceDue === 0 ? 'paid' : invoice.amountPaid > 0 ? 'partial' : 'unpaid';
         }
       }
 
       // Update customer running balance
-      customer.totalPaid += input.amount;
-      customer.outstandingBalance = Math.max(0, customer.outstandingBalance - input.amount);
+      customer.totalPaid = roundMoney(customer.totalPaid + input.amount);
+      customer.outstandingBalance = roundMoney(
+        Math.max(0, customer.outstandingBalance - input.amount),
+      );
 
       const paymentId = generateId('pay');
       const paymentNumber = nextDocumentNumber(
@@ -249,7 +253,7 @@ export const salesService = {
         }
         db.movements.unshift({
           id: generateId('mov'),
-          date: new Date().toISOString().split('T')[0],
+          date: todayKey(),
           itemId: product.id,
           itemName: product.name,
           itemType: 'finished_feed',
@@ -265,9 +269,13 @@ export const salesService = {
 
       // Reverse customer balance adjustments
       if (customer) {
-        customer.totalPurchases = Math.max(0, customer.totalPurchases - invoice.totalAmount);
-        customer.totalPaid = Math.max(0, customer.totalPaid - invoice.amountPaid);
-        customer.outstandingBalance = Math.max(0, customer.outstandingBalance - invoice.balanceDue);
+        customer.totalPurchases = roundMoney(
+          Math.max(0, customer.totalPurchases - invoice.totalAmount),
+        );
+        customer.totalPaid = roundMoney(Math.max(0, customer.totalPaid - invoice.amountPaid));
+        customer.outstandingBalance = roundMoney(
+          Math.max(0, customer.outstandingBalance - invoice.balanceDue),
+        );
       }
 
       invoice.paymentStatus = 'cancelled';

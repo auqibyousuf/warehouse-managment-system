@@ -1,4 +1,5 @@
 import { DEFAULT_CURRENCY_SYMBOL, formatMoney, formatNumber } from './money';
+import { todayKey } from './dates';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { SaleInvoice, FactorySettings, Purchase, DashboardMetrics } from '../types';
@@ -484,7 +485,7 @@ export const generateBusinessReportPDF = async ({
 
       ${owing.length ? `<h2>Customers who owe you</h2><table>${owingRows}</table>` : ''}
 
-      <p class="note">Revenue counts when goods are invoiced, not when cash arrives. Unsold finished stock is inventory, not cost of goods sold. Generated ${esc(new Date().toISOString().split('T')[0])}.</p>
+      <p class="note">Revenue counts when goods are invoiced, not when cash arrives. Unsold finished stock is inventory, not cost of goods sold. Generated ${esc(todayKey())}.</p>
     </body></html>`;
 
   const { uri } = await Print.printToFileAsync({ html });

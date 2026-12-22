@@ -3,6 +3,7 @@
  * Comprehensive aggregation metrics, period filtering, and authoritative profit estimations.
  */
 
+import { isLowStock } from '../../utils/stockLevels';
 import {
   costOfGoodsSold as cogsFor,
   operatingExpenses as operatingExpensesFor,
@@ -76,13 +77,14 @@ export const dashboardService = {
           acc + (p.currentStockUnits !== undefined ? p.currentStockUnits : p.currentStockBags || 0),
         0,
       );
-      const lowIngredientsCount = db.ingredients.filter(
-        (i) => i.currentStock <= i.minThreshold,
+      const lowIngredientsCount = db.ingredients.filter((i) =>
+        isLowStock(i.currentStock, i.minThreshold),
       ).length;
-      const lowProductsCount = db.products.filter(
-        (p) =>
-          (p.currentStockUnits !== undefined ? p.currentStockUnits : p.currentStockBags || 0) <=
-          (db.settings.lowUnitsThreshold || db.settings.lowBagsThreshold || 100),
+      const lowProductsCount = db.products.filter((p) =>
+        isLowStock(
+          p.currentStockUnits !== undefined ? p.currentStockUnits : p.currentStockBags || 0,
+          db.settings.lowUnitsThreshold || db.settings.lowBagsThreshold || 0,
+        ),
       ).length;
       const lowStockCount = lowIngredientsCount + lowProductsCount;
 

@@ -182,3 +182,33 @@ Source: Stitch project "BatchIQ Warehouse Operations Manager" (20 screens, light
 - **Running batches** show a progress bar of time used against planned time, and finished batches show output and cost each.
 - **Recipe cards** list the materials and the cost of one round and per pack. The recipe and batch sheets open with the same hero.
 - **Number box (`QuantityStepper`)** is smaller and centred, with the unit small at the right edge. This applies to every place it is used.
+
+## 21. Role-based working audit (personal use)
+
+Method: the five roles each checked their part. Business logic was run end to end from an empty business in `src/services/api/__tests__/workflow.test.ts`, which re-checks the books after every step (stock equals everything in minus everything out; a customer owes exactly what their invoices say; a supplier is owed exactly what the bills say; invoices and batches add up; no NaN). The real screens were then driven in a browser from a fresh install through the whole flow (profile, supplier, material, purchase, recipe, batch, complete, expense, calculator, search, reload), with no page errors.
+
+| Role | Checked | Result |
+| --- | --- | --- |
+| Principal Product Manager | Does a person get from nothing to a profit figure without help? | Yes. One real blocker found and fixed: a supplier was compulsory for every purchase. Cash and market buying now works (it must be paid in full). |
+| Head of Product Design | Consistency, empty states, wording | Consistent across the five tabs. A loss showed as `₹-500`; it is now `-₹500`. |
+| Senior UX Designer | Forms, defaults, errors | Removed invented defaults that created false alerts: a 100-unit low-stock level on new materials and a 100-unit level on finished products (the first screen showed "2 stock alerts" for no reason). An alert level is now optional; 0 means no alert. |
+| Information Architect | Where things live, names | Fine. Recipes, Batches, Stock, Invoices and Home each have one job; search and the calculator are reachable from the top bar and Home. |
+| Principal System Architect | Data integrity, persistence, dates, money | Four defects fixed (below). |
+
+**Defects found and fixed**
+1. **Wrong day in India.** Dates were saved as the UTC day, so anything done between midnight and 5:30 am was stamped yesterday and missed "today" on Home. All dates now use the local day (`src/utils/dates.ts`). Tests now run in India time to keep this from coming back.
+2. **Cost used the last price paid.** A cheaper or dearer purchase replaced the cost of stock already held. It is now the weighted average of what is held and what came in, so batch cost, profit and the calculator use a fair cost.
+3. **Money drift.** Floating point could leave a tiny balance, so 3 x 33.33 paid as 99.99 showed as part paid. Money is now kept to whole paise on invoices, payments and bills.
+4. **Last change could be lost.** Saving waited 300 ms; if the phone closed the app in that time, the last entry was lost. The app now saves the moment it leaves the screen.
+
+**Smaller fixes:** a hard-coded `₹` in a stock note; starting currency now follows the phone's region instead of always `₹`; invented fall-backs (50 output, 20 pack size, 100 alert level) removed.
+
+**Verified working:** stock movements balance after purchases, batches, sales, cancellations and deletions; a failed action leaves data untouched; an invoice locks the cost at sale; costs attached to a batch are counted once; backup and restore return identical books; the profit on Home equals sales minus cost of items sold minus running expenses.
+
+**Follow-up fixes (second pass)**
+- **Backup reminder.** Home now shows "Save a backup" when there is data and the last backup is missing or a week old; saving from Home or Settings records the date. This answers the one-device risk.
+- **Packages.** The 18 out-of-date Expo SDK 58 packages were updated to the compatible versions (`npx expo install --fix`); `expo-doctor` now passes 20 of 20 checks, and the books test, lint, types and the 17-step browser run all pass on the new versions.
+
+**Still not verified**
+- Nothing has been run on a phone or in a release build (gradient cards, pill tab bar, sheet dragging, PDF sharing, file picker). That needs a device.
+- Data still lives on one phone; the reminder helps, but a backup file kept off the phone is the real protection.
