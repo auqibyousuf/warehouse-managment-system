@@ -63,6 +63,15 @@ describe('batch breakdown', () => {
     expect(b.lines[0].sharePct).toBeCloseTo(96.8, 1);
   });
 
+  it('includes other costs in the total, cost per pack and gain', () => {
+    const b = batchBreakdown({ ...input, otherCosts: [{ label: 'Labour', amount: 400 }] });
+    expect(b.otherCost).toBe(400);
+    expect(b.totalCost).toBe(3700);
+    expect(b.costPerUnit).toBe(185);
+    expect(b.sales?.gain).toBe(2300);
+    expect(b.sales?.valueAdded).toBe(2900);
+  });
+
   it('has no sales figures without a price, and no per-unit figures without output', () => {
     expect(batchBreakdown({ ...input, price: 0 }).sales).toBeNull();
     const none = batchBreakdown({ ...input, units: 0 });

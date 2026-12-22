@@ -1,4 +1,6 @@
 import { openSheet } from '../../navigation/sheets';
+import { expenseCategoryLabel } from '../../constants/expenseCategories';
+import { useExpenses } from '../../hooks/api/useExpenses';
 import { batchBreakdown, formatDuration, ratesFor } from '../../utils/batchEstimates';
 import { useProducts } from '../../hooks/api/useInventory';
 import { BatchBreakdownView } from '../production/components/BatchBreakdownView';
@@ -45,6 +47,7 @@ export const BatchDetailModal: React.FC<BatchDetailModalProps> = ({
   const remove = useDeleteBatch();
 
   const { data: products = [] } = useProducts();
+  const { data: expenses = [] } = useExpenses();
   const batch = batches.find((b) => b.id === batchId);
   if (!batch) return null;
   const rates = batch.durationMinutes ? ratesFor(batch.unitsPacked, batch.durationMinutes) : null;
@@ -57,6 +60,7 @@ export const BatchDetailModal: React.FC<BatchDetailModalProps> = ({
     batch.unitsPacked > 0
       ? batch.actualFinishedQuantity / batch.unitsPacked
       : product?.unitSize || 0;
+  const attached = expenses.filter((e) => e.batchId === batch.id);
   const breakdown = batchBreakdown({
     lines: batch.itemsConsumed.map((i) => ({
       name: i.ingredientName,
@@ -65,6 +69,11 @@ export const BatchDetailModal: React.FC<BatchDetailModalProps> = ({
       rate: i.unitCostSnapshot,
     })),
     packagingCost: batch.packagingCost,
+    otherCosts: attached.map((e) => ({
+      label:
+        e.description && e.category === 'other' ? e.description : expenseCategoryLabel(e.category),
+      amount: e.amount,
+    })),
     units,
     packSize,
     price,
@@ -73,7 +82,7 @@ export const BatchDetailModal: React.FC<BatchDetailModalProps> = ({
   const reversed = batch.status === 'reversed';
   const running = batch.status === 'in_progress';
   const view = batchStatusView(batch.status);
-  const perUnit = batch.directCostPerUnit ?? batch.directCostPerBag ?? 0;
+  const perUnit = breakdown.costPerUnit;
 
   const handleDelete = async () => {
     try {
@@ -194,6 +203,14 @@ export const BatchDetailModal: React.FC<BatchDetailModalProps> = ({
               baseUnit={batch.baseUnit || 'kg'}
               price={price}
               estimate={running}
+              onAddCost={
+                reversed
+                  ? undefined
+                  : () => {
+                      onClose();
+                      openSheet('create_expense', { batchId: batch.id });
+                    }
+              }
               onAddPrice={() => {
                 onClose();
                 openSheet('set_price', { productId: product?.id ?? batch.productId });

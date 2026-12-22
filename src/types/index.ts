@@ -256,6 +256,8 @@ export interface SaleInvoice {
   balanceDue: number;
   paymentStatus: InvoiceStatus;
   isCredit: boolean;
+  /** Cost of one unit when it was sold, so profit on this sale never changes later. */
+  unitCostAtSale?: number;
   notes?: string;
   cancelledAt?: string;
   // Backward compatibility alias
@@ -282,6 +284,8 @@ export interface Expense {
   amount: number;
   description: string;
   paymentStatus: 'paid' | 'unpaid';
+  /** A cost of one batch. It counts in that batch's cost, not in operating expenses. */
+  batchId?: string;
 }
 
 export interface DashboardMetrics {

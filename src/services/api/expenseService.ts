@@ -13,6 +13,8 @@ export interface CreateExpenseInput {
   description: string;
   date: string;
   paymentStatus?: 'paid' | 'unpaid';
+  /** Attach the cost to a batch so it counts in that batch's cost. */
+  batchId?: string;
 }
 
 export const expenseService = {
@@ -28,6 +30,12 @@ export const expenseService = {
   createExpense: async (input: CreateExpenseInput): Promise<Expense> => {
     return simulateNetwork(() => {
       const db = getDB();
+      if (input.batchId) {
+        const target = db.batches.find((b) => b.id === input.batchId);
+        if (!target) throw new Error('That batch no longer exists.');
+        if (target.status === 'reversed')
+          throw new Error('A cancelled batch cannot take new costs.');
+      }
       const expenseId = generateId('exp');
       const expenseNumber = nextDocumentNumber(
         'EXP',
@@ -42,6 +50,7 @@ export const expenseService = {
         amount: input.amount,
         description: input.description,
         paymentStatus: input.paymentStatus || 'paid',
+        ...(input.batchId ? { batchId: input.batchId } : {}),
       };
 
       db.expenses.unshift(newExpense);

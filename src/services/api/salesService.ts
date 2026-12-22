@@ -3,6 +3,7 @@
  * Invoicing, cash/credit sales, payment allocations, and customer ledger management.
  */
 
+import { productUnitCost } from '../../utils/costing';
 import { getDB } from './mockDatabase';
 import { simulateNetwork, generateId, nextDocumentNumber } from './apiClient';
 import { SaleInvoice, CustomerPayment, InvoiceStatus } from '../../types';
@@ -134,6 +135,7 @@ export const salesService = {
         balanceDue,
         paymentStatus,
         isCredit,
+        unitCostAtSale: Number(productUnitCost(product.id, db.batches, db.expenses).toFixed(4)),
         ...(isCredit && input.paymentTermDays
           ? { dueDate: addDays(input.date, input.paymentTermDays) }
           : {}),

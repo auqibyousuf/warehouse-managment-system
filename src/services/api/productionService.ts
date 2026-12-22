@@ -11,6 +11,7 @@ import {
   ProductionBatch,
   BatchIngredientConsumption,
   SetupStatus,
+  ExpenseCategory,
 } from '../../types';
 
 export interface CreateBatchInput {
@@ -90,6 +91,8 @@ export interface CompleteBatchRunInput {
   durationMinutes?: number;
   /** Save the measured rate on the recipe for future estimates. */
   rememberRate?: boolean;
+  /** Other costs of this batch (labour, power, transport...). Each is recorded as an expense attached to the batch. */
+  extraCosts?: { category: ExpenseCategory; amount: number; description?: string }[];
   date?: string;
   notes?: string;
 }
@@ -794,6 +797,22 @@ export const productionService = {
         referenceId: batch.id,
         notes: `Finished production from batch ${batch.batchNumber}`,
       });
+      for (const cost of input.extraCosts ?? []) {
+        if (!(cost.amount > 0)) continue;
+        db.expenses.unshift({
+          id: generateId('exp'),
+          expenseNumber: nextDocumentNumber(
+            'EXP',
+            db.expenses.map((e) => e.expenseNumber),
+          ),
+          date: today,
+          category: cost.category,
+          amount: cost.amount,
+          description: cost.description?.trim() || `Cost of ${batch.batchNumber}`,
+          paymentStatus: 'paid',
+          batchId: batch.id,
+        });
+      }
       return { ...batch };
     });
   },
@@ -962,6 +981,7 @@ export const productionService = {
       db.movements = db.movements.filter(
         (m) => !(m.referenceType === 'batch' && m.referenceId === batchId),
       );
+      db.expenses = db.expenses.filter((e) => e.batchId !== batchId);
       db.batches.splice(index, 1);
     });
   },

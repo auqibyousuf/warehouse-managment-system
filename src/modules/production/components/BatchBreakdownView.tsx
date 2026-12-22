@@ -13,6 +13,8 @@ export interface BatchBreakdownViewProps {
   estimate?: boolean;
   /** Opens the selling price page for this item; shown only while no price is set. */
   onAddPrice?: () => void;
+  /** Opens the add-expense page attached to this batch. */
+  onAddCost?: () => void;
 }
 
 /** Total production, where the cost goes, what the batch added and what is gained. */
@@ -23,6 +25,7 @@ export const BatchBreakdownView: React.FC<BatchBreakdownViewProps> = ({
   price,
   estimate,
   onAddPrice,
+  onAddCost,
 }) => {
   const num = useNumber();
   const money = useMoney();
@@ -87,7 +90,19 @@ export const BatchBreakdownView: React.FC<BatchBreakdownViewProps> = ({
       ))}
       {row('Materials', money(b.materialsCost))}
       {b.packagingCost > 0 && row('Packaging', money(b.packagingCost))}
+      {b.otherCosts.map((c, i) => (
+        <React.Fragment key={`${c.label}-${i}`}>{row(c.label, money(c.amount))}</React.Fragment>
+      ))}
       {row('Total cost', money(b.totalCost), { strong: true })}
+      {onAddCost && (
+        <Button
+          label="Add a cost to this batch"
+          variant="ghost"
+          size="sm"
+          leftIcon="add"
+          onPress={onAddCost}
+        />
+      )}
       {b.units > 0 && (
         <Row gap="xs" wrap>
           <Badge label={`${money(b.costPerUnit)} / ${outputUnit}`} variant="neutral" size="sm" />

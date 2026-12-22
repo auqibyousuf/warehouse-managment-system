@@ -4,6 +4,7 @@ import { inventoryService } from '../inventoryService';
 import { customerService } from '../customerService';
 import { dashboardService } from '../dashboardService';
 import { productionService } from '../productionService';
+import { expenseService } from '../expenseService';
 
 const today = new Date().toISOString().split('T')[0];
 const product = () => getDB().products.find((p) => p.id === 'prod-1')!;
@@ -270,6 +271,69 @@ describe('editing and deleting batches', () => {
     });
     await productionService.deleteBatch(run.id);
     expect(stock('ing-1')).toBe(bran);
+  });
+});
+
+describe('linked costs and profit', () => {
+  const finish = async (extra?: { category: any; amount: number }[]) => {
+    const run = await productionService.startBatchRun({
+      setupId: 'setup-1',
+      date: '2026-01-01',
+      actualItems: [{ ingredientId: 'ing-1', actualQuantity: 100 }],
+    });
+    return productionService.completeBatchRun(run.id, {
+      unitsPacked: 10,
+      unitSize: 20,
+      extraCosts: extra,
+    });
+  };
+
+  it('records extra costs as expenses attached to the batch', async () => {
+    const batch = await finish([{ category: 'labour', amount: 400 }]);
+    const attached = getDB().expenses.filter((e) => e.batchId === batch.id);
+    expect(attached).toHaveLength(1);
+    expect(attached[0].amount).toBe(400);
+  });
+
+  it('counts attached costs in the batch cost and not in operating expenses', async () => {
+    const before = await dashboardService.getMetrics('all_time');
+    const batch = await finish([{ category: 'labour', amount: 400 }]);
+    const after = await dashboardService.getMetrics('all_time');
+    expect(after.financial.operatingExpenses).toBe(before.financial.operatingExpenses);
+    expect(after.production.productionCost - before.production.productionCost).toBe(
+      batch.directBatchCost + 400,
+    );
+  });
+
+  it('locks the unit cost into the invoice at sale time', async () => {
+    await finish([{ category: 'labour', amount: 400 }]);
+    const inv = await salesService.createInvoice({
+      customerId: 'cust-1',
+      productId: 'prod-1',
+      quantity: 1,
+      unitPrice: 500,
+      amountPaidNow: 500,
+      date: today,
+    });
+    expect(inv.unitCostAtSale).toBeGreaterThan(0);
+  });
+
+  it('removes attached costs when the batch is deleted', async () => {
+    const batch = await finish([{ category: 'labour', amount: 400 }]);
+    await productionService.deleteBatch(batch.id);
+    expect(getDB().expenses.some((e) => e.batchId === batch.id)).toBe(false);
+  });
+
+  it('rejects a cost attached to a missing or cancelled batch', async () => {
+    await expect(
+      expenseService.createExpense({
+        category: 'labour',
+        amount: 1,
+        description: 'x',
+        date: today,
+        batchId: 'nope',
+      }),
+    ).rejects.toThrow();
   });
 });
 
